@@ -622,6 +622,7 @@
                     <button id="prof-btn-foudre" onclick="setCompanyProfile('foudre'); markDirty()">FOUDRE SOCIETY</button>
                 </div>
                 <button class="menu-plus-action" id="btn-grille-2027" onclick="document.getElementById('menu-plus-devis').classList.remove('show'); recalculerGrille2027()" title="Remplace les lignes du devis par le calcul de la grille 2027">↻ Recalculer avec la grille 2027</button>
+                <button class="menu-plus-action" id="btn-completer-descriptions" onclick="document.getElementById('menu-plus-devis').classList.remove('show'); completerDescriptions()" title="Ajoute aux lignes sans description le texte de la bibliothèque de prestations">✎ Compléter les descriptions</button>
             </div>
         </div>
     </div>
@@ -2213,8 +2214,8 @@
                 const id = firstSubtotal(CIBLES[l.cat] || []);
                 if (id) (parSection[id] = parSection[id] || []).push(l);
             });
-            // Petit-déjeuner, déjeuner, dîner : description reprise de la bibliothèque
-            if (lignes.some(l => MEAL_KEYS[l.code] && catsAjour.includes(l.cat))) await loadLibrary();
+            // Description de chaque ligne reprise de la bibliothèque de prestations
+            if (lignes.some(l => catsAjour.includes(l.cat))) await loadLibrary();
 
             // On vide chaque section concernée une seule fois, puis on la remplit
             [...new Set(catsAjour.map(c => firstSubtotal(CIBLES[c])).filter(Boolean))].forEach(id => {
@@ -2223,7 +2224,7 @@
                 (parSection[id] || []).forEach(l => {
                     const mk = l.mealKey || MEAL_KEYS[l.code] || null;
                     const row = createPricingRow(l.label, l.qte, l.pu, `${l.tva}%`, mk);
-                    const desc = MEAL_KEYS[l.code] ? descriptionRepasBibliotheque(l.label, l.code) : (l.detail || '');
+                    const desc = l.detail || descriptionBibliotheque(l.label, l.code, mk);
                     const sousTitre = desc && row.querySelector('.row-subtitle');
                     if (sousTitre) sousTitre.innerText = desc;
                     subTr.parentNode.insertBefore(row, subTr);
@@ -2890,16 +2891,83 @@
             renderLibrary(document.getElementById('lib-search-input')?.value || '');
         }
 
-        // Description d'un repas (petit_dej, dejeuner, diner) telle qu'écrite dans la bibliothèque :
-        // même nom que la ligne du moteur, sinon premier repas Restauration du même type
-        function descriptionRepasBibliotheque(label, code) {
-            const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-            const resto = libraryData.filter(i => i.categorie === 'Restauration' && i.nom && i.description);
-            const exact = resto.find(i => norm(i.nom) === norm(label));
+        // Description d'une ligne de devis telle qu'écrite dans la bibliothèque de prestations :
+        // 1) prestation du même nom ; 2) repas du même type (code moteur ou case de la grille repas) ;
+        // 3) correspondance par mots-clés entre le libellé de la ligne et le nom dans la bibliothèque.
+        // Texte d'hébergement séminaire repris du devis FS-2026-054, utilisé tant que la bibliothèque
+        // n'a pas de prestation « Hébergement en gîtes… » (en créer une suffit à le remplacer).
+        const TEXTE_HEBERGEMENT_SEMINAIRE = "Hébergement en gîte tout confort, chambres individuelles et partagées dans les 8 gîtes du Domaine.\nSalles de bain partagées.";
+        const TEXTE_ACCES_DOMAINE = "Accès aux espaces communs et extérieurs du Domaine.";
+        const REPAS_BIBLIOTHEQUE = {
+            petit_dej: 'petit-dej', petitDej: 'petit-dej', dejeuner: 'dejeuner', diner: 'diner',
+            collationMatin: 'collation matinale', collationAprem: 'collation gouter'
+        };
+        // [motif sur le libellé de la ligne, motif sur le nom de la prestation dans la bibliothèque]
+        const CORRESPONDANCES_BIBLIOTHEQUE = [
+            [/^hebergement en gites/, /^hebergement en gites/],
+            [/^salle (de travail|champs)/, /^salle de travail/],
+            [/archipel/, /archipel/],
+            [/accueil cafe/, /accueil cafe/],
+            [/brunch/, /brunch/],
+            [/grillade/, /grillade/],
+            [/brasucade/, /brasucade/],
+            [/panier/, /panier/],
+            [/supplement vin/, /supplement vin/],
+            [/bouteille de vin/, /bouteille de vin/],
+            [/aperitif reception/, /aperitif reception/],
+            [/formule aperitif/, /formule aperitif/],
+            [/pack soiree/, /pack soiree/],
+            [/fut.*20 ?l\b/, /kisswing 20/],
+            [/fut.*30 ?l\b/, /kisswing 30/],
+            [/velo/, /velo/],
+            [/blind.?test/, /blind.?test/],
+            [/workshop|intelligence collective/, /intelligence collective/],
+            [/olympiades/, /olympiades/],
+            [/bateau/, /bateau/],
+            [/kayak/, /kayak/],
+            [/archery/, /archery/],
+            [/murder/, /murder/],
+            [/huitres/, /huitres/],
+            [/vtc/, /vtc/],
+            [/autocar/, /autocar/],
+            [/conception pedagogique|animation des activites/, /conception pedagogique/],
+        ];
+        function descriptionBibliotheque(label, code, mealKey) {
+            const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+            const lib = libraryData.filter(i => i.nom && i.description);
+            const l = norm(label);
+            const exact = lib.find(i => norm(i.nom) === l);
             if (exact) return exact.description;
-            const prefixe = { petit_dej: 'petit-dej', dejeuner: 'dejeuner', diner: 'diner' }[code];
-            const proche = prefixe && resto.find(i => norm(i.nom).startsWith(prefixe) && !norm(i.nom).includes('panier'));
-            return proche ? proche.description : '';
+            const repas = REPAS_BIBLIOTHEQUE[mealKey] || REPAS_BIBLIOTHEQUE[code];
+            if (repas) {
+                const r = lib.find(i => i.categorie === 'Restauration' && norm(i.nom).startsWith(repas) && !norm(i.nom).includes('panier'));
+                if (r) return r.description;
+            }
+            const regle = CORRESPONDANCES_BIBLIOTHEQUE.find(([motif]) => motif.test(l));
+            const item = regle && lib.find(i => regle[1].test(norm(i.nom)));
+            let desc = item ? item.description : '';
+            if (!desc && /^hebergement en gites/.test(l)) desc = TEXTE_HEBERGEMENT_SEMINAIRE;
+            // Forfait salle + domaine + coordinateur : on rappelle l'accès au domaine
+            if (desc && /^salle/.test(l) && /domaine|coordinateur/.test(l) && !/espaces communs/.test(norm(desc))) {
+                desc = desc.trim() + '\n' + TEXTE_ACCES_DOMAINE;
+            }
+            return desc;
+        }
+
+        // Menu « … » : remplit les descriptions vides du devis depuis la bibliothèque
+        async function completerDescriptions() {
+            await loadLibrary();
+            if (!libraryLoaded) { alert('Bibliothèque indisponible, réessaie dans un instant.'); return; }
+            let n = 0;
+            document.querySelectorAll('#pdf-wrapper tr').forEach(tr => {
+                const label = tr.querySelector('.row-label');
+                const sub = tr.querySelector('.row-subtitle');
+                if (!label || !sub || sub.innerText.trim()) return;
+                const desc = descriptionBibliotheque(label.innerText, null, tr.dataset.mealKey);
+                if (desc) { sub.innerText = desc; n++; }
+            });
+            if (n) markDirty();
+            alert(n ? `${n} description${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''} depuis la bibliothèque.` : 'Aucune ligne sans description à compléter.');
         }
 
         async function loadLibrary() {
