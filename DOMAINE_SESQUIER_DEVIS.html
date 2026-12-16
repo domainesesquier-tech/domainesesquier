@@ -1295,6 +1295,8 @@
                 const synthEl = document.getElementById('stay-synthesis');
                 if (synthEl) synthEl.innerText = segmentFromType(fields["Type"]) === 'mariage'
                     ? `Mariage de ${nbPers} invités — ${daysSyn} ${jourTxt} / ${nNights} ${nuitTxt}`
+                    : nNights === 0 && segmentFromType(fields["Type"]) !== 'groupe'
+                    ? `Journée d'étude de ${nbPers} personnes — 1 jour, sans hébergement`
                     : `${typeLabelSyn} de ${nbPers} personnes — ${daysSyn} ${jourTxt} / ${nNights} ${nuitTxt} — ${mealLabel}`;
             } catch (e) { console.error("Synthesis error:", e); }
 
@@ -1787,6 +1789,8 @@
                 else if (details.meals?.mode === 'libre') mealLabel = "Gestion libre";
                 synthEl.innerText = segmentFromType(fields["Type"]) === 'mariage'
                     ? `Mariage de ${nbPers} invités — ${daysSyn} jours / ${nNights} nuits`
+                    : nNights === 0 && segmentFromType(fields["Type"]) !== 'groupe'
+                    ? `Journée d'étude de ${nbPers} personnes — 1 jour, sans hébergement`
                     : `${typeLabel} de ${nbPers} personnes — ${daysSyn} jours / ${nNights} nuits — ${mealLabel}`;
             }
 
