@@ -3635,7 +3635,7 @@
                         <button class="relance-autre" onclick="marquerEnvoiSuivi('${id}', 'relance', null, ' (envoyée à la main)')">Noter comme envoyée (Gmail ou à la main)</button>
                         ${autreMode}
                     </div>` : `
-                    <textarea id="relance-texte" class="relance-texte" rows="11" oninput="relanceBrouillons['${id}:devis'] = this.value">${escapeHtml(relanceBrouillons[`${id}:devis`] ?? modeleEnvoiDevis(record))}</textarea>
+                    <textarea id="relance-texte" class="relance-texte" rows="22" oninput="relanceBrouillons['${id}:devis'] = this.value">${escapeHtml(relanceBrouillons[`${id}:devis`] ?? modeleEnvoiDevis(record))}</textarea>
                     <button class="btn-upload" onclick="envoyerDevis('${id}', this)" ${record.email ? '' : 'disabled title="Pas d\'adresse e-mail : à remplir dans Infos"'}><i class="fa-solid fa-paper-plane"></i> Envoyer le devis</button>
                     <span class="relance-note">${record.email ? `À ${escapeHtml(record.email)}, depuis contact@ avec ta signature Gmail, avec le PDF du devis enregistré en pièce jointe. Le dossier passe en « Envoyé » et la relance 1 est prévue à J+3.` : "Pas d'adresse e-mail sur ce dossier : à remplir dans Infos."}</span>
                     <div class="relance-liens">
@@ -3775,34 +3775,101 @@
             const prenom = String(f['Prénom contact'] || '').trim();
             const projet = `votre ${objetRelance(record)} ${periodeFr(f['Date arrivée'], f['Date départ'])}`.trim();
             const pers = record.nbPersonnes ? ` (${record.nbPersonnes} personnes)` : '';
-            // Fin d'option = date du devis + 15 jours, comme dans le devis ; rappelée seulement si elle n'est pas passée
-            let option = '';
-            const dd = record.dossier?.meta?.dateDevis;
-            if (dd) {
-                const fin = new Date(dd + 'T12:00:00'); fin.setDate(fin.getDate() + 15);
-                if (fin.toLocaleDateString('sv-SE') >= isoJour()) option = `Vos dates restent réservées jusqu'au ${fin.getDate() === 1 ? '1er' : fin.getDate()} ${MOIS_FR[fin.getMonth()]}. `;
-            }
             const bonjour = `Bonjour${prenom ? ' ' + prenom : ''},`;
-            if (n === 1) return `${bonjour}\n\nJe reviens vers vous au sujet de notre proposition pour ${projet}${pers}.\n\nEst-ce que vous avez bien reçu mon offre ? Correspond-elle à vos attentes ?\n\n${option}N'hésitez pas à me recontacter si vous souhaitez plus d'informations ou ajuster la proposition.\n\nBien cordialement,`;
-            if (n === 2) return `${bonjour}\n\nJ'espère que vous allez bien. Est-ce que vous avez du nouveau de votre côté concernant ${projet} ?\n\n${option}Je reste à votre disposition pour en parler ou ajuster la proposition.\n\nBien cordialement,`;
-            return `${bonjour}\n\nJ'espère que vous allez bien. Je me permets de revenir vers vous une dernière fois au sujet de ${projet}.\n\nSi votre projet a évolué, un simple mot de votre part me permettra de libérer vos dates. Et si vous souhaitez ajuster la proposition, je reste bien sûr à votre disposition.\n\nBien cordialement,`;
+            if (n === 1) return `${bonjour}\n\nJ'espère que vous allez bien. Je reviens vers vous au sujet de notre proposition pour ${projet}${pers}.\n\nAvez-vous bien reçu notre offre ? Correspond-elle à ce que vous imaginiez ? Si certains points sont à revoir (programme, effectif ou budget), je l'ajuste volontiers avec vous.\n\nN'hésitez pas à me répondre directement ou à m'appeler : ce sera un plaisir d'en parler avec vous.\n\nBien cordialement,`;
+            if (n === 2) return `${bonjour}\n\nJ'espère que vous allez bien. Avez-vous du nouveau de votre côté concernant ${projet} ?\n\nJe sais que ce type de décision prend parfois un peu de temps. Si cela peut vous aider, je peux vous préparer une variante de la proposition, ou vous faire visiter le Domaine pour vous projeter.\n\nJe reste à votre disposition.\n\nBien cordialement,`;
+            return `${bonjour}\n\nJ'espère que vous allez bien. Je me permets de revenir vers vous une dernière fois au sujet de ${projet}.\n\nSi votre projet a évolué, un simple mot de votre part me permettra de libérer vos dates, sans aucun souci. Et si vous souhaitez toujours avancer, je reste bien sûr à votre disposition pour ajuster la proposition ensemble.\n\nEn tout cas, ce serait un plaisir de vous accueillir au Domaine, cette fois-ci ou pour une prochaine occasion.\n\nBien cordialement,`;
         }
 
-        // Mail d'envoi du devis : version courte tirée du guide de ton (le détail est dans le PDF joint)
+        // Contenu du devis enregistré, repris dans le mail : lignes incluses (repas regroupés par jour) et options non incluses
+        function contenuDevis(record) {
+            const fin = record.dossier?.financials || {};
+            const ENT = { amp: '&', nbsp: ' ', lt: '<', gt: '>', quot: '"', '#39': "'", rsquo: '’', eacute: 'é', egrave: 'è', agrave: 'à' };
+            const texte = h => String(h || '').split(/<br\s*\/?>/i)[0].replace(/<[^>]+>/g, '').replace(/&(\w+|#\d+);/g, (m, e) => ENT[e] ?? m).replace(/\s+/g, ' ').trim().replace(/\s+—\s+(.+)$/, ' ($1)');
+            const minus = s => /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+            const arrivee = (record.fields || record._raw?.fields || {})['Date arrivée'] || record.dossier?.sejour?.dateArrivee;
+            const nomJour = n => {
+                if (!arrivee) return `Jour ${n}`;
+                const d = new Date(arrivee + 'T12:00:00'); d.setDate(d.getDate() + n - 1);
+                const j = d.toLocaleDateString('fr-FR', { weekday: 'long' });
+                return `${j[0].toUpperCase()}${j.slice(1)} ${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS_FR[d.getMonth()]}`;
+            };
+            const puces = [], options = [], jours = {};
+            let cat = '', jour = null;
+            for (const l of [...(fin.lines || []), ...(fin.activitesLines || [])]) {
+                if (l.type === 'category') { cat = texte(l.title); jour = null; continue; }
+                if (l.type === 'separator') {
+                    const lab = texte(l.label), m = lab.match(/jour\s*(\d+)/i);
+                    const titre = m ? nomJour(+m[1]) : lab;
+                    if (!jours[titre]) puces.push(jours[titre] = { titre, items: [] });
+                    jour = jours[titre];
+                    continue;
+                }
+                if (l.type !== 'pricing') continue;
+                const label = texte(l.label);
+                if (!label || !(l.qty > 0) || (l.totalHT ?? 0) < 0 || /prestation manuelle|remise|caution/i.test(label)) continue;
+                if (l.option || /^options?$/i.test(cat)) { if (!options.includes(label)) options.push(label); continue; }
+                if (jour) { if (!jour.items.includes(label)) jour.items.push(label); continue; }
+                const puce = label + (l.subtitle && l.subtitle.length <= 80 ? ` (${minus(texte(l.subtitle))})` : '');
+                if (!puces.includes(puce)) puces.push(puce);
+            }
+            const lignes = puces.map(p => typeof p === 'string' ? `• ${p}` : p.items.length ? `• ${p.titre} : ${p.items.map(minus).join(', ')}` : '').filter(Boolean);
+            return { lignes, options: options.map(minus) };
+        }
+
+        // Mail d'envoi du devis : chaleureux et concret (guide docs/ton-redactionnel.md), contenu repris du devis enregistré
         function modeleEnvoiDevis(record) {
             const f = record.fields || record._raw?.fields || {};
+            const seg = record.segment === 'mariage' || record.segment === 'groupe' ? record.segment : 'seminaire';
             const prenom = String(f['Prénom contact'] || '').trim();
+            const n = Number(record.nbPersonnes) || 0;
             const projet = `votre ${objetRelance(record)} ${periodeFr(f['Date arrivée'], f['Date départ'])}`.replace(/\s+/g, ' ').trim();
-            const pers = record.nbPersonnes ? ` (${record.nbPersonnes} personnes)` : '';
-            let option = '';
-            const dd = record.dossier?.meta?.dateDevis;
-            if (dd) {
-                const fin = new Date(dd + 'T12:00:00'); fin.setDate(fin.getDate() + 15);
-                if (fin.toLocaleDateString('sv-SE') >= isoJour()) option = `Vos dates restent réservées jusqu'au ${fin.getDate() === 1 ? '1er' : fin.getDate()} ${MOIS_FR[fin.getMonth()]}. `;
-            }
-            const pivot = record.segment === 'mariage' || record.segment === 'groupe' ? ''
-                : `Elle a été construite pour que vous n'ayez rien à gérer sur place : hébergement en gîtes tout confort, repas à la table du Domaine (cuisine maison de saison préparée par notre chef), salle de travail équipée et un interlocuteur unique pendant tout votre séjour.\n\n`;
-            return `Bonjour${prenom ? ' ' + prenom : ''},\n\nMerci pour votre demande. Vous trouverez ci-joint notre proposition pour ${projet}${pers}.\n\n${pivot}${option}Je reste à votre disposition pour ajuster la proposition.\n\nBien cordialement,`;
+            const pers = n ? ` (${n} ${seg === 'mariage' ? 'invités' : 'personnes'})` : '';
+            const T = {
+                seminaire: {
+                    merci: `Merci pour votre demande et pour le temps pris à nous présenter votre projet. J'ai le plaisir de vous adresser ci-joint notre proposition pour ${projet}${pers}.`,
+                    pivot: `Elle a été construite pour que vous n'ayez rien à gérer sur place, et que vos équipes puissent se consacrer pleinement au travail comme aux moments partagés :`,
+                    defaut: ['• Hébergement en gîtes tout confort, draps, serviettes et ménage inclus', '• Repas à la table du Domaine : cuisine maison de saison préparée par notre chef, avec les produits du terroir de Thau', '• Salle de travail de 90 à 100 m², climatisée, wifi fibre, vidéoprojecteur, enceinte et paperboard, eau et café à volonté', '• Un interlocuteur unique sur place, du premier café jusqu\'au départ'],
+                    plus: `Entre deux sessions, vos équipes peuvent aussi profiter librement du Domaine : ping-pong, volley, cornhole, palet breton, pétanque, fléchettes ou jeux de société.`,
+                    idees: `un apéritif à 19 h, notre brasucade de moules (l'activité signature du Domaine), du vin local à table, un pack boissons pour la soirée ou une soirée animée (DJ, karaoké, blind-test, qui fonctionne toujours très bien auprès des équipes). Toutes nos activités sont ici : https://domainesesquier.com/activites-teambuilding/`,
+                },
+                groupe: {
+                    merci: `Merci pour votre demande, nous serions ravis d'accueillir votre groupe au Domaine ! Vous trouverez ci-joint notre proposition pour ${projet}${pers}.`,
+                    pivot: `Elle a été pensée pour que vous profitiez du Domaine en toute simplicité, rien que pour votre groupe :`,
+                    defaut: ['• Le Domaine pour votre groupe : 8 gîtes tout confort (40 couchages), le Champs d\'olivier et les jardins', '• Linge de lit et ménage de fin de séjour'],
+                    plus: `Sur place, chacun trouve son rythme : pétanque, ping-pong, volley, jeux de société, ou simplement un verre au soleil sous les oliviers.`,
+                    idees: `un apéritif au coucher du soleil, notre brasucade de moules (la spécialité de la maison), un fût de bière locale, une soirée animée (DJ, karaoké, blind-test) ou un brunch le lendemain matin. Et si vous préférez, vous pouvez tout à fait apporter vos propres boissons.`,
+                },
+                mariage: {
+                    merci: `Merci pour votre demande, et toutes nos félicitations ! C'est un plaisir de vous adresser ci-joint notre proposition pour ${projet}${pers}.`,
+                    pivot: `Nous l'avons pensée pour que vous puissiez vivre pleinement votre journée, entourés de vos proches, pendant que nous nous occupons du reste :`,
+                    defaut: ['• Le Domaine et ses espaces de réception, rien que pour vous et vos invités', '• L\'hébergement sur place en gîtes (40 couchages)'],
+                    plus: `Si ce n'est pas déjà fait, nous serions ravis de vous faire visiter le Domaine : c'est souvent sur place que la journée commence à prendre forme.`,
+                    idees: `un vin d'honneur (Garrigue, ou Terre & Mer avec bar à huîtres), un brunch le lendemain pour prolonger la fête, ou des navettes pour vos invités.`,
+                },
+            }[seg];
+            const { lignes, options } = contenuDevis(record);
+            const fi = record.dossier?.financials || {};
+            const enTTC = seg !== 'seminaire' || !!record.dossier?.prixTTC;
+            const total = Number(enTTC ? fi.totalTTC : fi.totalHT) || 0;
+            const eur = v => Math.round(v).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' €';
+            const taxe = enTTC ? 'TTC' : 'HT';
+            const prix = total > 0 ? `Le montant total s'élève à ${eur(total)} ${taxe}${n ? `, soit environ ${eur(total / n)} ${taxe} par personne` : ''}. Tout le détail figure dans le devis joint.` : '';
+            const opts = options.length
+                ? `Le devis indique aussi, en option et sans être compris dans ce montant : ${options.join(', ')}. Dites-moi simplement ce qui vous tente.`
+                : `Pour ${seg === 'mariage' ? 'compléter votre journée' : 'enrichir votre séjour'}, nous pouvons aussi vous proposer ${T.idees}`;
+            return [
+                `Bonjour${prenom ? ' ' + prenom : ''},`,
+                T.merci,
+                `${T.pivot}\n${(lignes.length ? lignes : T.defaut).join('\n')}`,
+                prix,
+                T.plus,
+                opts,
+                BROCHURES_PDF[seg] ? `Pour découvrir le Domaine en images, voici aussi notre brochure :\n${BROCHURES_PDF[seg]}` : '',
+                `Je reste à votre entière disposition pour en parler de vive voix, répondre à vos questions ou ajuster la proposition à vos envies.`,
+                `Au plaisir d'échanger avec vous et, je l'espère, de vous accueillir bientôt au Domaine.`,
+                'Bien cordialement,',
+            ].filter(Boolean).join('\n\n');
         }
 
         // PDF du devis ENREGISTRÉ : la page Devis est chargée dans un cadre caché puis exportée (copie aussi rangée dans Documents)
