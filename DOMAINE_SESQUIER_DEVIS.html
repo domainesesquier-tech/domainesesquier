@@ -2070,9 +2070,15 @@
         function renderSeminaireExtras(fields) {
             const seg = segmentFromType(fields?.["Type"]);
             if (!seg) return;
+            // Journée d'étude (0 nuit) : rien sur les lits ni le ménage de fin de séjour
+            let nuits = fields?.["Nuits"] || 0;
+            if (!nuits && fields?.["Date arrivée"] && fields?.["Date départ"]) nuits = Math.max(0, Math.round((new Date(fields["Date départ"]) - new Date(fields["Date arrivée"])) / 86400000));
+            const journee = seg !== 'mariage' && seg !== 'groupe' && fields?.["Date arrivée"] && nuits === 0;
             const box = document.getElementById('included-box');
             if (box) {
-                box.innerHTML = seg === 'mariage'
+                box.innerHTML = journee
+                    ? '<strong>Inclus :</strong> la salle de travail équipée · l\'accès à tout le domaine (jardins, espaces communs, jeux d\'extérieur) · un coordinateur dédié sur place toute la journée · eau et café à volonté en salle'
+                    : seg === 'mariage'
                     ? inclusMariage(fields)
                     : seg === 'groupe'
                     ? '<strong>Inclus :</strong> 8 gîtes réunis pour votre groupe (35 couchages) · salle Champs d\'olivier · piscine et jardins · ménage de fin de séjour'
@@ -2087,7 +2093,8 @@
                 li.style.display = '';
             }
             const cc = document.getElementById('cond-caution');
-            if (cc) {
+            if (cc && journee) cc.style.display = 'none'; // pas de caution sans hébergement
+            else if (cc) {
                 cc.style.display = '';
                 cc.innerHTML = `• <strong>Caution :</strong> ${seg === 'mariage' ? '2 000' : '1 000'} € demandée à l'arrivée, restituée après l'état des lieux.`;
             }
