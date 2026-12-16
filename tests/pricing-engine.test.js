@@ -48,9 +48,7 @@ assert.ok(!angly.lignes.some(l => /basse saison/.test(l.label)), 'Remise annonc�
 assert.strictEqual(angly.remise.economie, 1687.5, 'Économie basse saison');
 assert.ok(/samedi.*lundi/.test(angly.lignes[1].detail), 'Jours réels dans le forfait réception');
 assert.ok(sem(45, 1).manuel.length > 0, 'Plus de 40 personnes → manuel');
-const coord = sem(25, 1, { prestations: [{ code: 'kayak', qte: 1 }] }).lignes.some(l => l.cat === 'service');
-assert.ok(coord, 'Activité → coordination ajoutée');
-assert.ok(!sem(25, 1, { prestations: [{ code: 'diner', qte: 25 }] }).lignes.some(l => l.cat === 'service'), 'Sans activité → pas de coordination');
+assert.ok(!sem(25, 1, { prestations: [{ code: 'kayak', qte: 1 }] }).lignes.some(l => l.cat === 'service'), 'Activité → conception incluse dans la salle, pas de ligne');
 
 // Questionnaire séminaire : 25 p, 2 jours / 1 nuit, arrivée matin, départ en fin de journée, pension, pauses
 const { fromQuestionnaire } = require('../assets/pricing-engine.js');
@@ -59,9 +57,9 @@ const rq = compute(grille, fq.demande);
 const qte = code => (fq.demande.prestations.find(x => x.code === code) || {}).qte || 0;
 assert.deepStrictEqual([qte('accueil_cafe'), qte('petit_dej'), qte('collation'), qte('dejeuner'), qte('diner')], [25, 25, 75, 50, 25]);
 // 2375 (1000 + 55 × 25) + salle 2 × 1050 (journées complètes : arrivée matin, départ soir) + repas 25 × 165 + kayak 1000 + conception 250
-const okQ = Math.abs(rq.totaux.ht - 9850) < 0.01;
+const okQ = Math.abs(rq.totaux.ht - 9600) < 0.01;
 if (!okQ) ko++;
-console.log(`${okQ ? 'OK ' : 'KO '} Questionnaire 25 p 2j/1n pension + kayak : ${rq.totaux.ht} (attendu 9850)`);
+console.log(`${okQ ? 'OK ' : 'KO '} Questionnaire 25 p 2j/1n pension + kayak : ${rq.totaux.ht} (attendu 9600)`);
 const etude = fromQuestionnaire(grille, { participants: 15, dateArrivee: '2027-03-10', journeeEtude: true, arrivee: 'matin', restauration: 'pension', pauses: true });
 assert.strictEqual(etude.demande.nuits, 0);
 assert.ok(!compute(grille, etude.demande).lignes.some(l => l.cat === 'hebergement'), 'Journée d\'étude sans hébergement');

@@ -10,7 +10,6 @@
  *   segment: 'seminaire' | 'groupe' | 'mariage',
  *   dateArrivee: 'YYYY-MM-DD', nuits: 2, personnes: 30, agence: false,
  *   prestations: [{ code: 'diner', qte: 30 }],      // catalogue du segment
- *   joursAnimation: 1,                              // séminaire : jours avec activité
  *   journeesCompletes: true,                        // séminaire : arrivée matin + départ soir → salle aussi le dernier jour
  *   options: { draps: 35, archipel: true, cuisine_pro: false },   // groupe
  *   mariage: { vinHonneur: 100, diner: 80, pack: 'archipel',
@@ -91,9 +90,7 @@
 
         catalogue(g, 'seminaire', d, base, L);
 
-        const aActivite = (d.prestations || []).some(p => (s.catalogue[p.code] || {}).cat === 'activite');
-        const joursAnim = d.joursAnimation != null ? d.joursAnimation : (aActivite ? 1 : 0);
-        if (joursAnim > 0) L.push(ligne(base, s.coordination.label, joursAnim, s.coordination.pu, s.coordination.tva, 'service'));
+        // Conception & animation des activités : incluse dans la salle depuis le 14/12/2026, plus de ligne.
 
         if (d.agence) {
             const a = g.agence;
@@ -278,7 +275,6 @@
         if (q.transport === 'vtc') add('navette_vtc', Math.ceil(n / 7));
         if (q.transport === 'autocar') add('navette_car', 1);
 
-        const nbActivites = (q.activites || []).filter(c => cat[c]).length;
         return {
             jours,
             demande: {
@@ -288,7 +284,6 @@
                 nuits,
                 agence: !!q.agence,
                 prestations,
-                joursAnimation: Math.min(nbActivites, jours.length),
                 journeesCompletes: q.arrivee === 'matin' && q.depart === 'soir'
             }
         };
