@@ -813,6 +813,11 @@
                     <span id="display-total-ttc" style="font-size: 16pt;">0,00 €</span>
                 </div>
 
+                <div id="taxe-sejour-box" style="display:none; margin-top:8px;">
+                    <div class="total-row" style="font-size:9.5pt;"><span>Taxe de séjour <span style="font-size:8pt; color:#777;">(en sus, hors TVA)</span></span><span id="display-taxe-sejour">0,00 €</span></div>
+                    <div id="taxe-sejour-detail" style="font-size:8pt; color:#777; text-align:right;"></div>
+                </div>
+
                 <div class="options-recap-box hidden" id="options-recap">
                     <div class="options-recap-title">Options</div>
                     <div class="options-recap-line">
@@ -1387,13 +1392,6 @@
             }
 
             } // fin mise en page historique
-
-            // --- E. Initial Taxe de séjour Calculation ---
-            if (nbPers > 0 && nNights > 0) {
-                const ts = nbPers * nNights * 4.31; // 4.31€ per person per night
-                const tsEl = document.getElementById('display-taxe-sejour');
-                if (tsEl) tsEl.innerText = formatEuro(ts);
-            }
 
             updateCalculations();
             // Nouveau dossier séminaire : pré-remplir hébergement et espaces avec la grille 2027
@@ -2064,7 +2062,7 @@
                     .then(g => { GRILLE_2027 = GRILLE_2027 || g; renderSeminaireExtras(fields); }).catch(() => {});
             }
             const bs = GRILLE_2027 && arr && PricingEngine.estBasseSaison(GRILLE_2027, 'mariage', arr);
-            return '<strong>Inclus :</strong> taxe de séjour · le domaine pour vous et vos invités pendant tout le séjour'
+            return '<strong>Inclus :</strong> le domaine pour vous et vos invités pendant tout le séjour'
                 + (bs ? ` · <strong>tarif basse saison : −${Math.round(GRILLE_2027.basse_saison.remise * 100)} % déjà déduit des prix</strong>` : '');
         }
 
@@ -2077,8 +2075,8 @@
                 box.innerHTML = seg === 'mariage'
                     ? inclusMariage(fields)
                     : seg === 'groupe'
-                    ? '<strong>Inclus :</strong> 8 gîtes réunis pour votre groupe (35 couchages) · salle Champs d\'olivier · piscine et jardins · ménage de fin de séjour · taxe de séjour'
-                    : '<strong>Inclus :</strong> le domaine pour votre groupe · lits faits, draps et serviettes · ménage de fin de séjour · référent joignable chaque jour · taxe de séjour';
+                    ? '<strong>Inclus :</strong> 8 gîtes réunis pour votre groupe (35 couchages) · salle Champs d\'olivier · piscine et jardins · ménage de fin de séjour'
+                    : '<strong>Inclus :</strong> le domaine pour votre groupe · lits faits, draps et serviettes · ménage de fin de séjour · référent joignable chaque jour';
                 box.style.display = 'block';
             }
             const li = document.getElementById('cond-option');
@@ -2232,8 +2230,6 @@
             });
 
             setCompanyProfile(res.entite);
-            const tsEl = document.getElementById('display-taxe-sejour');
-            if (tsEl) tsEl.innerText = 'incluse';
             updateCalculations();
             if (!opts.silent) markDirty();
             if (res.manuel.length) alert('À traiter manuellement : ' + res.manuel.join(', '));
@@ -2381,6 +2377,7 @@
             document.getElementById('display-total-ht').innerText = formatEuro(totalHT);
             document.getElementById('display-total-tva').innerText = formatEuro(totalTVA);
             document.getElementById('display-total-ttc').innerText = formatEuro(ttc);
+            renderTaxeSejour();
 
             // Sections sans aucune ligne : masquées dans le PDF (pas d'en-tête orphelin ni de « 0.00 »)
             ['options-proposal', 'activities-proposal'].forEach(id => {
@@ -2429,6 +2426,48 @@
                     ? `environ ${Math.round(ttc / n)} € TTC`
                     : `${formatEuro(base / n)} ${T ? 'TTC' : 'HT'}` + (nuits > 0 ? ` (${formatEuro(base / n / nuits)} / nuit)` : '');
             }
+        }
+
+        // Taxe de séjour 2027, Archipel de Thau, hébergement non classé :
+        // 5 % du prix HT de la nuit par personne hébergée + 44 % de taxes additionnelles,
+        // plafond 6,91 € par adulte et par nuit. Mineurs exonérés. En sus du total TTC.
+        const TAXE_SEJOUR = { taux: 0.05, additionnelles: 0.44, plafond: 6.91, maxHeberges: 40 };
+        const RE_LIGNE_HEBERGEMENT = /h[ée]bergement|g[iî]tes|^le domaine|nuit suppl|lit d.appoint|m[ée]nage|draps|linge/i;
+        function renderTaxeSejour() {
+            const box = document.getElementById('taxe-sejour-box');
+            if (!box) return;
+            const f = window._liveFields || currentRecord?.fields || {};
+            const n = currentRecord?.nbPersonnes || f["Nombre de personnes"] || 0;
+            let nuits = f["Nuits"] || 0;
+            if (!nuits && f["Date arrivée"] && f["Date départ"]) nuits = Math.max(0, Math.round((new Date(f["Date départ"]) - new Date(f["Date arrivée"])) / 86400000));
+            // Prix HT de l'hébergement (lignes du devis hors options)
+            let hebergHT = 0;
+            document.querySelectorAll('#pricing-body tr').forEach(row => {
+                if (row.classList.contains('is-option')) return;
+                const label = (row.querySelector('.row-label')?.innerText || '').trim();
+                const tot = parseFloat(row.querySelector('.row-total')?.innerText || '') || 0;
+                if (!label || !tot || !RE_LIGNE_HEBERGEMENT.test(label)) return;
+                const tva = parseFloat((row.querySelector('.tva-rate')?.innerText || '10').replace(',', '.')) || 10;
+                hebergHT += SesquierUtils.prixTTC ? tot / (1 + tva / 100) : tot;
+            });
+            const heberges = Math.min(n, TAXE_SEJOUR.maxHeberges);
+            if (!(heberges > 0 && nuits > 0 && hebergHT > 0)) { box.style.display = 'none'; window._taxeSejour = null; return; }
+            const adEl = document.getElementById('taxe-adultes');
+            const sauve = currentDossier?.financials?.taxeSejour;
+            const manuel = !!(adEl ? adEl.dataset.manual : sauve?.manuel);
+            const adultes = adEl?.dataset.manual ? (parseInt(adEl.innerText, 10) || 0) : (manuel ? sauve.adultes : heberges);
+            const parNuitParPers = hebergHT / nuits / heberges;
+            const tarif = Math.min(TAXE_SEJOUR.plafond, Math.round(parNuitParPers * TAXE_SEJOUR.taux * (1 + TAXE_SEJOUR.additionnelles) * 100) / 100);
+            const total = Math.round(tarif * adultes * nuits * 100) / 100;
+            window._taxeSejour = { tarif, adultes, nuits, total, manuel };
+            document.getElementById('display-taxe-sejour').innerText = formatEuro(total);
+            const detail = document.getElementById('taxe-sejour-detail');
+            if (!adEl || document.activeElement !== adEl) {
+                detail.innerHTML = `${formatEuro(tarif)} par adulte et par nuit × <span id="taxe-adultes" contenteditable="true" title="Nombre d'adultes (18 ans et plus)" ${manuel ? 'data-manual="1"' : ''}>${adultes}</span> adulte${adultes > 1 ? 's' : ''} × ${nuits} nuit${nuits > 1 ? 's' : ''} · collectée pour l'Archipel de Thau, mineurs exonérés`;
+                const el = document.getElementById('taxe-adultes');
+                el.addEventListener('input', () => { el.dataset.manual = '1'; renderTaxeSejour(); markDirty(); });
+            }
+            box.style.display = 'block';
         }
 
         async function saveToAirtable() {
@@ -2542,6 +2581,7 @@
                         solde: Math.round((totalTTC - acompte) * 100) / 100,
                         prixParPersonneHT: (currentDossier?.sejour?.participants || 1) > 0
                             ? Math.round(totalHT / (currentDossier?.sejour?.participants || 1) * 100) / 100 : 0,
+                        taxeSejour: window._taxeSejour || null,
                     },
                     mealsPlanning,
                     companyProfile: profilCourant,

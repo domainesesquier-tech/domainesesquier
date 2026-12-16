@@ -194,7 +194,7 @@ const DossierModel = {
                 solde: Math.round(solde * 100) / 100,
                 prixParPersonneHT: prixParPersonne,
                 prixParPersonneParNuitHT: (totalPers > 0 && nights > 0) ? Math.round(totalHT / (totalPers * nights)) : 0,
-                taxeSejour: Math.round(totalPers * nights * 4.31 * 100) / 100
+                taxeSejour: null // calculée et enregistrée par le devis (non classé 2027)
             },
             mealsPlanning: mealsPlanning,
             options: {
