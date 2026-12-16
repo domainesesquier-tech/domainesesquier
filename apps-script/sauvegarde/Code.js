@@ -130,7 +130,12 @@ function sauvegardeDocuments() {
     const dos = dossier_('documents');
     const idxIt = dos.getFilesByName('_index.json');
     const idxFile = idxIt.hasNext() ? idxIt.next() : null;
-    const index = idxFile ? JSON.parse(idxFile.getBlob().getDataAsString()) : {};
+    // Index vide ou abîmé (incident du 24/11/2026) : on repart de zéro, tout sera recopié sur quelques passages
+    let index = {};
+    if (idxFile) {
+      try { index = JSON.parse(idxFile.getBlob().getDataAsString() || '{}'); }
+      catch (e) { console.warn('Documents : _index.json illisible, reconstruction complète'); }
+    }
     let copies = 0, restants = 0;
     listerBucket_('', []).forEach(o => {
       if (index[o.chemin] === o.maj) return;
