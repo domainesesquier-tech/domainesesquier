@@ -1301,6 +1301,8 @@
                     ? `Mariage de ${nbPers} invités — ${daysSyn} ${jourTxt} / ${nNights} ${nuitTxt}`
                     : nNights === 0 && segmentFromType(fields["Type"]) !== 'groupe'
                     ? `Journée d'étude de ${nbPers} personnes — 1 jour, sans hébergement`
+                    : segmentFromType(fields["Type"]) === 'groupe'
+                    ? `Séjour de groupe de ${nbPers} personnes — ${daysSyn} ${jourTxt} / ${nNights} ${nuitTxt}`
                     : `${typeLabelSyn} de ${nbPers} personnes — ${daysSyn} ${jourTxt} / ${nNights} ${nuitTxt} — ${mealLabel}`;
             } catch (e) { console.error("Synthesis error:", e); }
 
@@ -1795,6 +1797,8 @@
                     ? `Mariage de ${nbPers} invités — ${daysSyn} jours / ${nNights} nuits`
                     : nNights === 0 && segmentFromType(fields["Type"]) !== 'groupe'
                     ? `Journée d'étude de ${nbPers} personnes — 1 jour, sans hébergement`
+                    : segmentFromType(fields["Type"]) === 'groupe'
+                    ? `Séjour de groupe de ${nbPers} personnes — ${daysSyn} jours / ${nNights} nuits`
                     : `${typeLabel} de ${nbPers} personnes — ${daysSyn} jours / ${nNights} nuits — ${mealLabel}`;
             }
 
@@ -1852,7 +1856,7 @@
             if (!tbody) return [];
             const rows = [];
             Array.from(tbody.children).forEach(tr => {
-                if (tr.tagName !== 'TR') return;
+                if (tr.tagName !== 'TR' || tr.id === 'ligne-taxe-sejour') return; // taxe : calculée, jamais enregistrée comme prestation
                 if (tr.classList.contains('category-row')) {
                     rows.push({ type: 'category', title: tr.querySelector('td')?.innerText.trim() });
                 } else if (tr.classList.contains('separator-row')) {
@@ -2451,6 +2455,22 @@
             }
         }
 
+        // Groupes et mariages : la taxe a aussi sa ligne dans le tableau des prix, sous le sous-total du domaine.
+        // Ligne d'affichage (pas de classe .qty / .price) : ni comptée dans les totaux, ni enregistrée avec les lignes.
+        function renderLigneTaxe(taxe, f) {
+            const subTr = document.getElementById('subtotal-domaine')?.closest('tr');
+            let tr = document.getElementById('ligne-taxe-sejour');
+            if (!taxe || !subTr || segmentFromType(f["Type"]) === 'seminaire') { tr?.remove(); return; }
+            if (!tr) { tr = document.createElement('tr'); tr.id = 'ligne-taxe-sejour'; }
+            if (tr.previousElementSibling !== subTr) subTr.after(tr);
+            const nb = taxe.adultes * taxe.nuits, c = 'text-align:right; white-space:nowrap;';
+            const html = `<td><div style="font-weight:600;">Taxe de séjour</div>
+                    <div style="font-size:8pt; color:#777; font-style:italic;">${taxe.adultes} adulte${taxe.adultes > 1 ? 's' : ''} × ${taxe.nuits} nuit${taxe.nuits > 1 ? 's' : ''}, mineurs exonérés. En plus du total TTC.</div></td>
+                <td style="text-align:center;">${nb}</td><td style="${c}">${taxe.tarif.toFixed(2)}</td>
+                <td style="text-align:center; color:#777;">hors TVA</td><td style="${c} font-weight:700;">${taxe.total.toFixed(2)}</td><td class="no-print"></td>`;
+            if (tr.dataset.html !== html) { tr.innerHTML = html; tr.dataset.html = html; }
+        }
+
         // Taxe de séjour : calcul partagé (assets/taxe-sejour.js), sur toutes les lignes d'hébergement du devis
         function renderTaxeSejour() {
             const box = document.getElementById('taxe-sejour-box');
@@ -2477,6 +2497,7 @@
                 alerte.innerText = raison === 'sans-effectif' ? "Taxe de séjour non calculée : indique le nombre de personnes."
                     : "Taxe de séjour non calculée : aucune ligne d'hébergement reconnue. Mets « hébergement », « gîtes » ou « nuit » dans son intitulé.";
             }
+            renderLigneTaxe(taxe, f);
             if (!taxe) { box.style.display = 'none'; window._taxeSejour = null; return; }
             const { tarif, adultes, nuits, total } = taxe;
             window._taxeSejour = taxe;

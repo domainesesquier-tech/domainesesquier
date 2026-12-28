@@ -223,6 +223,8 @@ const DossierModel = {
         const nuitTxt = s.nights > 1 ? 'nuits' : 'nuit';
         // Mariage : des invités, pas de formule repas (traiteur à part)
         if (/mariage/i.test(String(dossier.meta.typeLabel))) return `Mariage de ${s.participants} invités — ${s.days} ${jourTxt} / ${s.nights} ${nuitTxt}`;
+        // Groupe : pas de formule repas
+        if (/groupe|priv/i.test(String(dossier.meta.typeLabel))) return `Séjour de groupe de ${s.participants} personnes — ${s.days} ${jourTxt} / ${s.nights} ${nuitTxt}`;
         return `${dossier.meta.typeLabel} de ${s.participants} personnes — ${s.days} ${jourTxt} / ${s.nights} ${nuitTxt} — ${s.mealModeLabel}`;
     },
 
