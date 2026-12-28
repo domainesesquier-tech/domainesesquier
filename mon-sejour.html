@@ -485,7 +485,9 @@ function rendre() {
     etape, seg, nuits, journee, doc: seg === 'seminaire' ? 'devis' : 'contrat',
     em: EMETTEURS[s.dossier?.companyProfile] || EMETTEURS[seg === 'seminaire' ? 'foudre' : 'ozza'],
     gites: journee ? [] : logements.filter(l => l in CAPACITE || (l in CAPACITE_ANCIENNE && s.espace?.signature)),
-    salles: logements.filter(l => !(l in CAPACITE) && !(l in CAPACITE_ANCIENNE)),
+    // Archipel : seulement si une ligne comprise au devis la mentionne (document signé : affiché tel quel)
+    salles: logements.filter(l => !(l in CAPACITE) && !(l in CAPACITE_ANCIENNE) && (l !== 'Archipel' || s.espace?.signature
+      || (s.dossier?.financials?.lines || []).some(x => x.type === 'pricing' && !x.option && x.section !== 'options' && Number(x.qty) > 0 && /archipel/i.test(x.label || '')))),
   };
   const [titre, texte, lien, bouton] = prochaine(s, c);
   const externe = /^https/.test(lien) ? ' target="_blank" rel="noopener"' : '';
