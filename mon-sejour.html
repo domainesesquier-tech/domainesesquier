@@ -152,7 +152,7 @@ const API_BASE = (location.hostname === 'localhost' ? 'http://localhost:8788'
 const params = new URLSearchParams(location.search);
 const CLE  = params.get('c') || '';
 const DEMO = params.get('demo') === '1';
-const VERSION_CG = 'CG-2026-12'; // solde à 30 jours pour tous ; les documents signés en CG-2026-11 gardent leur ancien solde
+const VERSION_CG = 'CG-2026-12'; // solde à 7 jours pour tous ; les documents signés en CG-2026-11 gardent leur ancien solde
 
 const EMETTEURS = {
   ozza:   { nom: 'OZZA SASU', siret: '903 246 478 00015', banque: 'BNP Paribas', iban: 'FR76 3000 4006 4000 0107 8926 886', bic: 'BNPAFRPPXXX',
@@ -169,14 +169,18 @@ const CAPACITE_ANCIENNE = { 'Clos Josette': 'jusqu’à 2 personnes', 'Sous les 
 
 const ancienSolde = s => s.espace?.signature?.version === 'CG-2026-11';
 const estJournee = s => !!s.arrivee && segmentOf(s) === 'seminaire' && s.arrivee === s.depart;
-// Date limite du solde, en toutes lettres ; déjà passée quand la réservation se fait à moins de 30 jours
+// Date limite du solde, en toutes lettres : 7 jours avant l'arrivée ; déjà passée quand la réservation est plus tardive
+const SOLDE_JOURS = 7;
 function dateSolde(s) {
-  if (!s.arrivee) return 'au plus tard 30 jours avant l’arrivée';
-  const seg = segmentOf(s);
-  if (ancienSolde(s) && seg !== 'mariage') return seg === 'seminaire' ? `au plus tard le ${avant(s.arrivee, 7)}` : 'au plus tard le jour de l’arrivée';
-  const limite = dt(s.arrivee); limite.setDate(limite.getDate() - 30);
+  if (!s.arrivee) return `au plus tard ${SOLDE_JOURS} jours avant l’arrivée`;
+  if (ancienSolde(s)) {
+    const seg = segmentOf(s);
+    if (seg === 'groupe') return 'au plus tard le jour de l’arrivée';
+    return `au plus tard le ${avant(s.arrivee, seg === 'mariage' ? 30 : 7)}`;
+  }
+  const limite = dt(s.arrivee); limite.setDate(limite.getDate() - SOLDE_JOURS);
   const ref = s.espace?.signature?.le ? new Date(s.espace.signature.le) : new Date();
-  return limite < ref ? 'à la signature (arrivée dans moins de 30 jours)' : `au plus tard le ${avant(s.arrivee, 30)}`;
+  return limite < ref ? `à la signature (arrivée dans moins de ${SOLDE_JOURS} jours)` : `au plus tard le ${avant(s.arrivee, SOLDE_JOURS)}`;
 }
 
 // L'essentiel des conditions, lisible sans rien déplier
