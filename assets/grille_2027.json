@@ -31,7 +31,7 @@
     "prix": "TTC",
     "capacite_base": 35,
     "nuit": {
-      "label": "Le domaine pour votre groupe (8 gîtes, Champs d'olivier, piscine, jardins)",
+      "label": "Nuit au domaine (8 gîtes, Champs d'olivier, piscine, jardins)",
       "pu": 1750,
       "tva": 10,
       "cat": "hebergement"
@@ -46,6 +46,13 @@
     "options": {
       "draps": {
         "label": "Draps",
+        "pu": 10,
+        "unite": "pers",
+        "tva": 10,
+        "cat": "hebergement"
+      },
+      "changement_draps": {
+        "label": "Changement de draps, 1 fois par semaine",
         "pu": 10,
         "unite": "pers",
         "tva": 10,
@@ -325,14 +332,23 @@
     "prix": "TTC",
     "base": [
       {
-        "label": "Domaine 2 nuits (gîtes, Champs d'olivier, oliveraie, guinguette, piscine, jardins), ménage de fin de séjour",
-        "pu": 4000,
+        "label": "Nuit au domaine (8 gîtes, Champs d'olivier, oliveraie, guinguette, piscine, jardins)",
+        "code": "nuit",
+        "qte": 2,
+        "pu": 1750,
         "tva": 10,
         "cat": "hebergement"
       },
       {
-        "label": "Linge de lit, 40 couchages",
-        "pu": 400,
+        "label": "Ménage de fin de séjour",
+        "pu": 500,
+        "tva": 10,
+        "cat": "hebergement"
+      },
+      {
+        "label": "Draps, 40 couchages",
+        "qte": 40,
+        "pu": 10,
         "tva": 10,
         "cat": "hebergement"
       },
@@ -379,8 +395,6 @@
       }
     },
     "libelles": {
-      "hebergement": "Le domaine, 2 nuits",
-      "hebergement_detail": "Gîtes pour 40 personnes avec linge de lit, ménage de fin de séjour · Champs d'olivier, oliveraie, guinguette, piscine et jardins",
       "reception": "Forfait réception, {salle}",
       "reception_detail": "{pack} · accès dès 12h {arrivee}, départ à 16h {depart} · accompagnement : 3 visites, visite technique, référent à l'installation et au départ · remise en état après la réception"
     },

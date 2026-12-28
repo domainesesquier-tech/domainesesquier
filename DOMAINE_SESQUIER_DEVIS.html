@@ -817,6 +817,7 @@
                 <div id="taxe-sejour-box" style="display:none; margin-top:8px;">
                     <div class="total-row" style="font-size:9.5pt;"><span>Taxe de séjour <span style="font-size:8pt; color:#777;">(en sus, hors TVA)</span></span><span id="display-taxe-sejour">0,00 €</span></div>
                     <div id="taxe-sejour-detail" style="font-size:8pt; color:#777; text-align:right;"></div>
+                    <div class="total-row" id="row-total-taxe" style="font-weight:700; margin-top:4px;"><span>Total avec taxe de séjour</span><span id="display-total-taxe">0,00 €</span></div>
                 </div>
 
                 <div id="taxe-sejour-alerte" class="no-print" data-html2canvas-ignore="true" style="display:none; margin-top:8px; font-size:8.5pt; color:#a4502f;"></div>
@@ -2088,7 +2089,7 @@
                     : seg === 'mariage'
                     ? inclusMariage(fields)
                     : seg === 'groupe'
-                    ? '<strong>Inclus :</strong> 8 gîtes réunis pour votre groupe (40 couchages) · salle Champs d\'olivier · piscine et jardins · ménage de fin de séjour'
+                    ? '<strong>Inclus :</strong> 8 gîtes réunis pour votre groupe (40 couchages) · salle Champs d\'olivier · piscine et jardins'
                     : '<strong>Inclus :</strong> le domaine pour votre groupe · lits faits, draps et serviettes · ménage de fin de séjour · référent joignable chaque jour';
                 box.style.display = 'block';
             }
@@ -2480,6 +2481,9 @@
             const { tarif, adultes, nuits, total } = taxe;
             window._taxeSejour = taxe;
             document.getElementById('display-taxe-sejour').innerText = formatEuro(total);
+            const ttcAffiche = parseFloat((document.getElementById('display-total-ttc')?.innerText || '0').replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+            document.getElementById('row-total-taxe').style.display = segmentFromType(f["Type"]) === 'seminaire' ? 'none' : '';
+            document.getElementById('display-total-taxe').innerText = formatEuro(ttcAffiche + total);
             const detail = document.getElementById('taxe-sejour-detail');
             if (!adEl || document.activeElement !== adEl) {
                 detail.innerHTML = `${formatEuro(tarif)} par adulte et par nuit × <span id="taxe-adultes" contenteditable="true" title="Nombre d'adultes (18 ans et plus)" ${manuel ? 'data-manual="1"' : ''}>${adultes}</span> adulte${adultes > 1 ? 's' : ''} × ${nuits} nuit${nuits > 1 ? 's' : ''} · collectée pour l'Archipel de Thau, mineurs exonérés`;

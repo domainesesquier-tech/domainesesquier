@@ -42,6 +42,9 @@
         return { label, qte, pu: r2(pu), tva, cat, total: montant, ht, ttc };
     }
 
+    // Un changement de draps par semaine entamée après la première : 7 nuits → 0, 8 à 14 → 1, 15 à 21 → 2
+    const changementsDraps = nuits => Math.max(0, Math.ceil((nuits || 0) / 7) - 1);
+
     function catalogue(g, seg, demande, base, lignes) {
         const cat = g[seg].catalogue || {};
         (demande.prestations || []).forEach(p => {
@@ -107,14 +110,18 @@
         if (d.nuits < s.nuits_min) out.manuel.push(`Moins de ${s.nuits_min} nuits`);
         if (d.personnes > 40) out.manuel.push('Plus de 40 personnes');
         const pu = out.basse_saison ? s.nuit_basse_saison : s.nuit.pu;
-        L.push(ligne(base, s.nuit.label + (out.basse_saison ? ' — basse saison' : ''), d.nuits, pu, s.nuit.tva, s.nuit.cat));
+        L.push(ligne(base, s.nuit.label + (out.basse_saison ? ', basse saison' : ''), d.nuits, pu, s.nuit.tva, s.nuit.cat));
         L.push(ligne(base, s.menage.label, 1, s.menage.pu, s.menage.tva, s.menage.cat));
         if (d.personnes > s.capacite_base) {
             const o = s.options.lit_appoint;
             L.push(ligne(base, o.label, (Math.min(d.personnes, 40) - s.capacite_base) * d.nuits, o.pu, o.tva, o.cat));
         }
         const opt = d.options || {};
-        if (opt.draps) { const o = s.options.draps; L.push(ligne(base, o.label, opt.draps, o.pu, o.tva, o.cat)); }
+        if (opt.draps) {
+            const o = s.options.draps, c = s.options.changement_draps, fois = changementsDraps(d.nuits);
+            L.push(ligne(base, o.label, opt.draps, o.pu, o.tva, o.cat));
+            if (fois) L.push(ligne(base, c.label, opt.draps * fois, c.pu, c.tva, c.cat));
+        }
         if (opt.archipel) { const o = s.options.archipel; L.push(ligne(base, o.label, 1, o.pu, o.tva, o.cat)); }
         if (opt.cuisine_pro) { const o = s.options.cuisine_pro; L.push(ligne(base, o.label, 1, o.pu, o.tva, o.cat)); }
         out.acompte_taux = s.acompte;
@@ -132,11 +139,10 @@
             out.notes.push(`Plus de ${s.packs.champs_olivier.max} convives : pack Archipel obligatoire`);
         }
         const pack = s.packs[packKey];
-        // Deux blocs lisibles : le domaine (TVA 10 %) et le forfait réception (TVA 20 %),
-        // qui regroupent les éléments de prix de la grille (s.base + pack)
+        // Le domaine en détail (nuits, ménage, draps : TVA 10 %), puis le forfait réception (TVA 20 %),
+        // qui regroupe les autres éléments de prix de la grille (s.base + pack)
         const lib = s.libelles;
-        const somme = cat => s.base.filter(b => b.cat === cat).reduce((t, b) => t + b.pu, 0);
-        const tvaDe = cat => s.base.find(b => b.cat === cat).tva;
+        const somme = cat => s.base.filter(b => b.cat === cat).reduce((t, b) => t + b.pu * (b.qte || 1), 0);
         const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
         const jour = dec => {
             if (!d.dateArrivee) return null;
@@ -147,13 +153,16 @@
         const remplir = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
         const vars = { salle: pack.nom, pack: pack.detail,
             arrivee: jour(0) || "le jour d'arrivée", depart: jour(2 + (m.nuitsSup || 0)) || 'le jour du départ' };
-        forfait.push({ ...ligne(base, lib.hebergement, 1, somme('hebergement'), tvaDe('hebergement'), 'hebergement'), detail: lib.hebergement_detail });
+        const nuits = 2 + (m.nuitsSup || 0);
+        s.base.filter(b => b.cat === 'hebergement').forEach(b =>
+            forfait.push(ligne(base, b.label, b.code === 'nuit' ? nuits : (b.qte || 1), b.pu, b.tva, b.cat)));
+        const fois = changementsDraps(nuits), chg = g.groupe.options.changement_draps;
+        if (fois) forfait.push(ligne(base, chg.label, 40 * fois, chg.pu, chg.tva, chg.cat));
         forfait.push({ ...ligne(base, remplir(lib.reception, vars), 1, somme('lieu') + pack.pu, pack.tva, 'lieu'), detail: remplir(lib.reception_detail, vars) });
         if (m.secondeSoiree) forfait.push(ligne(base, 'Seconde soirée en salle Archipel', 1, s.seconde_soiree_archipel, 20, 'lieu'));
         if (convives > s.convive_sup.seuil) {
             forfait.push(ligne(base, s.convive_sup.label, convives - s.convive_sup.seuil, s.convive_sup.pu, s.convive_sup.tva, 'lieu'));
         }
-        if (m.nuitsSup) forfait.push(ligne(base, 'Nuit supplémentaire', m.nuitsSup, s.nuit_sup, 10, 'hebergement'));
 
         if (out.basse_saison) {
             const r = g.basse_saison.remise;

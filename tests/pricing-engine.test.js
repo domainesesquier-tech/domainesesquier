@@ -24,6 +24,7 @@ const cas = [
     // Mariage : forfait
     ['Mariage 40 convives Champs d\'olivier', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-19', mariage: { vinHonneur: 40, diner: 40 } }).totaux.ttc, 7950],
     ['Mariage 80 au dîner, 100 au vin d\'honneur', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-19', mariage: { vinHonneur: 100, diner: 80 } }).totaux.ttc, 10400],
+    ['Mariage 3 nuits', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-18', mariage: { diner: 40, nuitsSup: 1 } }).totaux.ttc, 9700],
     ['Mariage 80 basse saison', compute(grille, { segment: 'mariage', dateArrivee: '2027-02-13', mariage: { vinHonneur: 80, diner: 80 } }).totaux.ttc, 8500],
     ['Mariage 2 soirées Archipel, 80', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-19', mariage: { vinHonneur: 80, diner: 80, secondeSoiree: true } }).totaux.ttc, 11250],
 ];
@@ -43,10 +44,13 @@ const part10 = m.lignes.filter(l => l.tva === 10).reduce((s, l) => s + l.ttc, 0)
 assert.strictEqual(part10, 4400, 'TVA 10 % mariage = hébergement + linge');
 const angly = compute(grille, { segment: 'mariage', dateArrivee: '2027-12-04', mariage: { vinHonneur: 80, diner: 80, secondeSoiree: true } });
 assert.strictEqual(angly.totaux.ttc, 9562.5, 'Mariage 80 basse saison + 2e soirée');
-assert.strictEqual(angly.lignes.length, 4, 'Mariage : domaine, réception, 2e soirée, invités');
+assert.strictEqual(angly.lignes.length, 6, 'Mariage : nuits, ménage, draps, réception, 2e soirée, invités');
+assert.deepStrictEqual(m.lignes.slice(0, 3).map(l => [l.qte, l.pu, l.ttc]), [[2, 1750, 3500], [1, 500, 500], [40, 10, 400]], 'Mariage : prix de la nuit, du ménage et des draps');
+const chg = nuits => (compute(grille, { segment: 'groupe', dateArrivee: '2029-07-16', personnes: 22, nuits, options: { draps: 22 } }).lignes.find(l => /^Changement/.test(l.label)) || {}).ttc || 0;
+assert.deepStrictEqual([2, 7, 8, 13, 14, 15].map(chg), [0, 0, 220, 220, 220, 440], 'Changement de draps : 1 fois par semaine');
 assert.ok(!angly.lignes.some(l => /basse saison/.test(l.label)), 'Remise annoncée une seule fois');
 assert.strictEqual(angly.remise.economie, 1687.5, 'Économie basse saison');
-assert.ok(/samedi.*lundi/.test(angly.lignes[1].detail), 'Jours réels dans le forfait réception');
+assert.ok(/samedi.*lundi/.test(angly.lignes.find(l => /^Forfait réception/.test(l.label)).detail), 'Jours réels dans le forfait réception');
 assert.ok(sem(45, 1).manuel.length > 0, 'Plus de 40 personnes → manuel');
 assert.ok(!sem(25, 1, { prestations: [{ code: 'kayak', qte: 1 }] }).lignes.some(l => l.cat === 'service'), 'Activité → conception incluse dans la salle, pas de ligne');
 
