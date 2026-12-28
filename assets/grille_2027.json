@@ -384,14 +384,14 @@
       "archipel": {
         "label": "Pack réception Archipel (salle, scène, son, lumière, bar + mobilier)",
         "nom": "salle Archipel",
-        "detail": "scène, son, lumière, bar et mobilier",
+        "detail": "privatisation du lieu, scène, son, lumière, bar et mobilier",
         "pu": 2500,
         "tva": 20
       }
     },
     "libelles": {
       "reception": "Forfait réception, {salle}",
-      "reception_detail": "Privatisation du lieu · {pack} · accès dès 12h {arrivee}, départ à 16h {depart} · remise en état après la réception"
+      "reception_detail": "{pack} · accès dès 12h {arrivee}, départ à 16h {depart} · remise en état après la réception"
     },
     "seconde_soiree_archipel": 1250,
     "convive_sup": {
