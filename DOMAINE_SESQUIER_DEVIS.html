@@ -788,7 +788,7 @@
                     <li id="cond-effectif" contenteditable="true">• <strong>Effectif :</strong> L'effectif indiqué au devis constitue le nombre minimum facturable. Toute réduction notifiée par écrit plus de 30 jours avant le début du séjour donnera lieu à un ajustement des coûts d'hébergement et de restauration. Les prestations forfaitaires (accès au domaine, coordination, animations, transport) restent intégralement dues.</li>
                     <li id="cond-effectif-def" contenteditable="true" style="display:none;"></li>
                     <li id="cond-reglement" contenteditable="true">• <strong>Règlement :</strong> Acompte de 30% à la réservation, solde au plus tard 7 jours avant l'arrivée.</li>
-                    <li contenteditable="true">• <strong>Annulation :</strong> Acompte conservé. J-29/J-15 : 50%. J-14/J-8 : 75%. Moins de J-7 : 100%.</li>
+                    <li id="cond-annulation" contenteditable="true">• <strong>Annulation :</strong> Acompte conservé. J-29/J-15 : 50%. J-14/J-8 : 75%. Moins de J-7 : 100%.</li>
                     <li id="cond-divers" contenteditable="true">• <strong>Divers :</strong> Chambres disponibles à 15h ou avant selon demandes (arrivée). Libérées à 11h, flexible selon déroulé du séjour (départ).</li>
                     <li id="cond-option" contenteditable="true" style="display:none;"></li>
                     <li id="cond-caution" contenteditable="true" style="display:none;">• <strong>Caution :</strong> 1 000 € demandée à l'arrivée, restituée après l'état des lieux.</li>
@@ -2096,7 +2096,9 @@
             if (li) {
                 const d = dateDevis();
                 d.setDate(d.getDate() + 15);
-                li.innerHTML = `• <strong>Option :</strong> vos dates sont réservées jusqu'au ${d.toLocaleDateString('fr-FR')}, date de validité de ce devis.`;
+                li.innerHTML = seg === 'seminaire'
+                    ? `• <strong>Option :</strong> vos dates sont réservées jusqu'au ${d.toLocaleDateString('fr-FR')}, date de validité de ce devis.`
+                    : `• <strong>Dates :</strong> proposition valable jusqu'au ${d.toLocaleDateString('fr-FR')}. Vos dates sont bloquées à la signature ; en cas de demandes multiples, la date revient au premier contrat signé.`;
                 li.style.display = '';
             }
             const cc = document.getElementById('cond-caution');
@@ -2104,6 +2106,12 @@
             else if (cc) {
                 cc.style.display = '';
                 cc.innerHTML = `• <strong>Caution :</strong> ${seg === 'mariage' ? '2 000' : '1 000'} € demandée à l'arrivée, restituée après l'état des lieux.`;
+            }
+            // Groupes et mariages : barème d'annulation du 28/12/2026 ; séminaires : texte d'origine
+            const an = document.getElementById('cond-annulation');
+            if (an) {
+                if (!an.dataset.defaut) an.dataset.defaut = an.innerHTML;
+                an.innerHTML = seg === 'seminaire' ? an.dataset.defaut : "• <strong>Annulation :</strong> acompte seul conservé jusqu'à 31 jours avant l'arrivée. De J-30 à J-16 : 50 % du total. De J-15 à J-8 : 75 %. À J-7 ou moins : 100 %.";
             }
             // Mariage : effectif et horaires propres au forfait (accès 12h, départ 16h)
             [['cond-effectif', "• <strong>Effectif :</strong> le nombre d'invités indiqué au devis constitue le minimum facturable. Toute réduction notifiée par écrit plus de 30 jours avant la date donne lieu à un ajustement de la ligne « Invités au-delà de 40 ». Les forfaits (domaine, réception, accompagnement) restent intégralement dus."],

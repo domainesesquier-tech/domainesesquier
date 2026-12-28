@@ -224,7 +224,7 @@
                     <li>• <strong>Objet :</strong> Acompte de 30% pour confirmer la réservation.</li>
                     <li>• <strong>Mode de paiement :</strong> Virement bancaire uniquement.</li>
                     <li>• <strong>Solde :</strong> Le solde (70%) sera réglé au plus tard 7 jours avant l'arrivée.</li>
-                    <li>• <strong>Annulation :</strong> Acompte conservé. J-29/J-15 : 50%. J-14/J-8 : 75%. &lt; J-7 : 100%.</li>
+                    <li id="cond-annulation">• <strong>Annulation :</strong> Acompte conservé. J-29/J-15 : 50%. J-14/J-8 : 75%. &lt; J-7 : 100%.</li>
                     <li>• <strong>Divers :</strong> Chambres disponibles à 15h (arrivée) / Libérées à 11h (départ).</li>
                     <li id="legal-penalites" style="display:none;color:#777;">• <strong>Pénalités de retard :</strong> Taux directeur BCE majoré de 10 points. <strong>Indemnité forfaitaire de recouvrement : 40 €</strong> (art. L441-10 C. com.).</li>
                 </ul>
@@ -411,6 +411,11 @@
 
         function renderFromRecord(fields) {
             let dossier = null;
+            // Groupes et mariages : barème d'annulation du 28/12/2026 ; séminaires : texte d'origine
+            const typeSejour = String([].concat(fields['Type'] || '')[0] || '').toLowerCase();
+            if (typeSejour && !/minaire|pro/.test(typeSejour)) {
+                document.getElementById('cond-annulation').innerHTML = "• <strong>Annulation :</strong> acompte seul conservé jusqu'à 31 jours avant l'arrivée. De J-30 à J-16 : 50 % du total. De J-15 à J-8 : 75 %. À J-7 ou moins : 100 %.";
+            }
 
             // Priorité 1 : DOSSIER JSON sauvegardé par le devis (clé uppercase)
             if (fields['DOSSIER JSON']) {
