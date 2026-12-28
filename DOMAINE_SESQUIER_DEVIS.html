@@ -2119,7 +2119,7 @@
                 an.innerHTML = seg === 'seminaire' ? an.dataset.defaut : "• <strong>Annulation :</strong> acompte seul conservé jusqu'à 31 jours avant l'arrivée. De J-30 à J-16 : 50 % du total. De J-15 à J-8 : 75 %. À J-7 ou moins : 100 %.";
             }
             // Mariage : effectif et horaires propres au forfait (accès 12h, départ 16h)
-            [['cond-effectif', "• <strong>Effectif :</strong> le nombre d'invités indiqué au devis constitue le minimum facturable. Toute réduction notifiée par écrit plus de 30 jours avant la date donne lieu à un ajustement de la ligne « Invités au-delà de 40 ». Les forfaits (domaine, réception, accompagnement) restent intégralement dus."],
+            [['cond-effectif', "• <strong>Effectif :</strong> le nombre d'invités indiqué au devis constitue le minimum facturable. Toute réduction notifiée par écrit plus de 30 jours avant la date donne lieu à un ajustement de la ligne « Invités au-delà de 40 ». Les forfaits (domaine, réception) restent intégralement dus."],
              ['cond-divers', "• <strong>Horaires :</strong> accès au domaine dès 12h le jour d'arrivée, départ à 16h le dernier jour."]
             ].forEach(([id, txtMariage]) => {
                 const li = document.getElementById(id);

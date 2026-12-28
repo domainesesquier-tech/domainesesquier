@@ -361,19 +361,13 @@
       },
       {
         "label": "Départ 16h le dimanche",
-        "pu": 500,
+        "pu": 300,
         "tva": 20,
         "cat": "lieu"
       },
       {
         "label": "Remise en état après réception",
         "pu": 600,
-        "tva": 20,
-        "cat": "lieu"
-      },
-      {
-        "label": "Accompagnement : 3 visites + visite technique, référent installation et départ",
-        "pu": 900,
         "tva": 20,
         "cat": "lieu"
       }
@@ -397,7 +391,7 @@
     },
     "libelles": {
       "reception": "Forfait réception, {salle}",
-      "reception_detail": "{pack} · accès dès 12h {arrivee}, départ à 16h {depart} · accompagnement : 3 visites, visite technique, référent à l'installation et au départ · remise en état après la réception"
+      "reception_detail": "{pack} · accès dès 12h {arrivee}, départ à 16h {depart} · remise en état après la réception"
     },
     "seconde_soiree_archipel": 1250,
     "convive_sup": {
