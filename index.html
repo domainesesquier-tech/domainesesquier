@@ -347,6 +347,7 @@
     </script>
     <script src="assets/constants.js"></script>
     <script src="assets/config-client.js"></script>
+    <script src="assets/taxe-sejour.js"></script>
     <style>
         /* ========== DESIGN TOKENS ========== */
         :root {
@@ -3874,7 +3875,7 @@
             const taxe = enTTC ? 'TTC' : 'HT';
             const prix = total > 0 ? `Le montant total s'élève à ${eur(total)} ${taxe}${n ? `, soit environ ${eur(total / n)} ${taxe} par personne` : ''}. Tout le détail figure dans le devis joint.` : '';
             // Taxe de séjour enregistrée avec le devis, toujours en sus du total
-            const taxeSej = fi.taxeSejour, avecNuit = f['Date départ'] && f['Date départ'] !== f['Date arrivée'];
+            const taxeSej = TaxeSejour.duDossier({ dossier: record.dossier, segment: seg, personnes: n, arrivee: f['Date arrivée'], depart: f['Date départ'], signe: !!espaceData(f).signature }), avecNuit = f['Date départ'] && f['Date départ'] !== f['Date arrivée'];
             const eurC = v => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
             const ligneTaxe = Number(taxeSej?.total) > 0
                 ? `La taxe de séjour s'ajoute à ce montant : ${eurC(taxeSej.total)} pour ${taxeSej.adultes} adulte${taxeSej.adultes > 1 ? 's' : ''} et ${taxeSej.nuits} nuit${taxeSej.nuits > 1 ? 's' : ''} (${eurC(taxeSej.tarif)} par adulte et par nuit, mineurs exonérés). Elle se règle avec le solde.`

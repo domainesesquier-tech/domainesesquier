@@ -22,6 +22,7 @@
     <script src="assets/constants.js"></script>
     <script src="assets/dossier-model.js"></script>
     <script src="assets/pricing-engine.js"></script>
+    <script src="assets/taxe-sejour.js"></script>
     <style>
         /* ── Séparateur de section dans les tableaux de prix ── */
         .separator-row td {
@@ -817,6 +818,8 @@
                     <div class="total-row" style="font-size:9.5pt;"><span>Taxe de séjour <span style="font-size:8pt; color:#777;">(en sus, hors TVA)</span></span><span id="display-taxe-sejour">0,00 €</span></div>
                     <div id="taxe-sejour-detail" style="font-size:8pt; color:#777; text-align:right;"></div>
                 </div>
+
+                <div id="taxe-sejour-alerte" class="no-print" data-html2canvas-ignore="true" style="display:none; margin-top:8px; font-size:8.5pt; color:#a4502f;"></div>
 
                 <div class="options-recap-box hidden" id="options-recap">
                     <div class="options-recap-title">Options</div>
@@ -2439,44 +2442,35 @@
             }
         }
 
-        // Taxe de séjour 2027, Archipel de Thau, hébergement non classé :
-        // 5 % du prix HT de la nuit par personne hébergée + 44 % de taxes additionnelles,
-        // plafond 6,91 € par adulte et par nuit. Mineurs exonérés. En sus du total TTC.
-        const TAXE_SEJOUR = { taux: 0.05, additionnelles: 0.44, plafond: 6.91, maxHeberges: 40 };
-        const RE_LIGNE_HEBERGEMENT = /h[ée]bergement|g[iî]tes|^le domaine|nuit suppl|lit d.appoint/i;
-        // Services facturés à part : hors base de la taxe
-        const RE_LIGNE_SERVICE = /^(m[ée]nage|draps|linge)/i;
-        // Mariage : « Le domaine, 2 nuits » (4 400 €) = nuits 3 500 € + ménage 500 € + linge 400 € ; seules les nuits comptent.
-        // Rapport gardé si le prix baisse (basse saison). À revoir si la grille change.
-        const PART_NUITS_MARIAGE = 3500 / 4400;
+        // Taxe de séjour : calcul partagé (assets/taxe-sejour.js), sur toutes les lignes d'hébergement du devis
         function renderTaxeSejour() {
             const box = document.getElementById('taxe-sejour-box');
             if (!box) return;
             const f = window._liveFields || currentRecord?.fields || {};
-            const n = currentRecord?.nbPersonnes || f["Nombre de personnes"] || 0;
-            let nuits = f["Nuits"] || 0;
-            if (!nuits && f["Date arrivée"] && f["Date départ"]) nuits = Math.max(0, Math.round((new Date(f["Date départ"]) - new Date(f["Date arrivée"])) / 86400000));
-            // Prix HT de l'hébergement (lignes du devis hors options)
-            let hebergHT = 0;
-            document.querySelectorAll('#pricing-body tr').forEach(row => {
-                if (row.classList.contains('is-option')) return;
-                const label = (row.querySelector('.row-label')?.innerText || '').trim();
+            const lignes = [...document.querySelectorAll('#pricing-body tr')].map(row => {
                 const tot = parseFloat(row.querySelector('.row-total')?.innerText || '') || 0;
-                if (!label || !tot || RE_LIGNE_SERVICE.test(label) || !RE_LIGNE_HEBERGEMENT.test(label)) return;
-                const part = /^le domaine, 2 nuits/i.test(label) && segmentFromType(f["Type"]) === 'mariage' ? PART_NUITS_MARIAGE : 1;
-                const tva = parseFloat((row.querySelector('.tva-rate')?.innerText || '10').replace(',', '.')) || 10;
-                hebergHT += part * (SesquierUtils.prixTTC ? tot / (1 + tva / 100) : tot);
-            });
-            const heberges = Math.min(n, TAXE_SEJOUR.maxHeberges);
-            if (!(heberges > 0 && nuits > 0 && hebergHT > 0)) { box.style.display = 'none'; window._taxeSejour = null; return; }
+                const tva = parseFloat((row.querySelector('.tva-rate')?.innerText || '10').replace(',', '.')) || 0;
+                return { label: (row.querySelector('.row-label')?.innerText || '').trim(), option: row.classList.contains('is-option'),
+                    ht: SesquierUtils.prixTTC ? tot / (1 + tva / 100) : tot };
+            }).filter(l => l.label && l.ht);
             const adEl = document.getElementById('taxe-adultes');
             const sauve = currentDossier?.financials?.taxeSejour;
             const manuel = !!(adEl ? adEl.dataset.manual : sauve?.manuel);
-            const adultes = adEl?.dataset.manual ? (parseInt(adEl.innerText, 10) || 0) : (manuel ? sauve.adultes : heberges);
-            const parNuitParPers = hebergHT / nuits / heberges;
-            const tarif = Math.min(TAXE_SEJOUR.plafond, Math.round(parNuitParPers * TAXE_SEJOUR.taux * (1 + TAXE_SEJOUR.additionnelles) * 100) / 100);
-            const total = Math.round(tarif * adultes * nuits * 100) / 100;
-            window._taxeSejour = { tarif, adultes, nuits, total, manuel };
+            const { taxe, raison } = TaxeSejour.calculer({
+                segment: segmentFromType(f["Type"]), personnes: currentRecord?.nbPersonnes || f["Nombre de personnes"] || 0,
+                arrivee: f["Date arrivée"], depart: f["Date départ"], lignes,
+                adultes: manuel ? (adEl?.dataset.manual ? parseInt(adEl.innerText, 10) || 0 : sauve.adultes) : undefined,
+            });
+            // Séjour avec nuit mais calcul impossible : rappel à l'écran, jamais dans le PDF
+            const alerte = document.getElementById('taxe-sejour-alerte');
+            if (alerte) {
+                alerte.style.display = lignes.length && ['sans-hebergement', 'sans-effectif'].includes(raison) ? '' : 'none';
+                alerte.innerText = raison === 'sans-effectif' ? "Taxe de séjour non calculée : indique le nombre de personnes."
+                    : "Taxe de séjour non calculée : aucune ligne d'hébergement reconnue. Mets « hébergement », « gîtes » ou « nuit » dans son intitulé.";
+            }
+            if (!taxe) { box.style.display = 'none'; window._taxeSejour = null; return; }
+            const { tarif, adultes, nuits, total } = taxe;
+            window._taxeSejour = taxe;
             document.getElementById('display-taxe-sejour').innerText = formatEuro(total);
             const detail = document.getElementById('taxe-sejour-detail');
             if (!adEl || document.activeElement !== adEl) {

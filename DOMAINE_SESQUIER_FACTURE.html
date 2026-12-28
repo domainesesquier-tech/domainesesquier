@@ -17,6 +17,7 @@
     <script src="assets/utils.js"></script>
     <script src="assets/constants.js"></script>
     <script src="assets/dossier-model.js"></script>
+    <script src="assets/taxe-sejour.js"></script>
     <style>
         .doc-type { color: var(--text-main); }
 
@@ -681,7 +682,12 @@
             set('display-total-tva', formatEuro(totalTVA));
             set('display-total-ttc', formatEuro(totalTTC));
 
-            const taxe = f.taxeSejour;
+            const typeSejour = String([].concat(fields?.['Type'] || '')[0] || '').toLowerCase();
+            let espace = fields?.['Espace JSON'] || {};
+            if (typeof espace === 'string') { try { espace = JSON.parse(espace) || {}; } catch (_) { espace = {}; } }
+            const taxe = TaxeSejour.duDossier({ dossier, segment: typeSejour.includes('mariage') ? 'mariage' : /minaire|pro/.test(typeSejour) ? 'seminaire' : 'groupe',
+                personnes: fields?.['Nombre de personnes'] || dossier.sejour?.participants, signe: !!espace.signature,
+                arrivee: fields?.['Date arrivée'] || dossier.sejour?.dateArrivee, depart: fields?.['Date départ'] || dossier.sejour?.dateDepart });
             _lastTaxe  = Number(taxe?.total) > 0 ? Math.round(Number(taxe.total) * 100) / 100 : 0;
             document.getElementById('row-taxe-sejour').style.display = _lastTaxe ? '' : 'none';
             if (_lastTaxe) {
