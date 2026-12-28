@@ -288,6 +288,8 @@ function blocPaiements(s, em) {
   } else {
     lignes += `<tr><td>Solde, ${seg === 'seminaire' ? 'sur facture, ' : ''}${dateSolde(s)}</td><td class="n">${eur(m.solde)}</td></tr>`;
   }
+  const taxe = estJournee(s) ? 0 : Number(s.dossier?.financials?.taxeSejour?.total) || 0;
+  if (taxe) lignes += `<tr><td>Taxe de séjour, à régler avec le solde</td><td class="n">${eur(taxe)}</td></tr>`;
   if (!estJournee(s)) lignes += `<tr><td>Dépôt de garantie, non encaissé, rendu après l’état des lieux</td><td class="n">${eur(seg === 'mariage' ? 2000 : 1000)}</td></tr>`;
   return `<table>${lignes}</table>
     <div class="iban">Par virement à <strong>${em.nom}</strong> (${em.banque})<br>IBAN <strong>${em.iban}</strong><br>BIC ${em.bic}<br>

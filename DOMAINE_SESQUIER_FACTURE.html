@@ -263,6 +263,12 @@
                     <span id="display-total-ttc" style="font-size:16pt;">0,00 €</span>
                 </div>
 
+                <!-- Taxe de séjour enregistrée avec le devis : hors TVA, en sus du total TTC -->
+                <div id="row-taxe-sejour" style="display:none;margin-top:8px;">
+                    <div class="total-row" style="font-size:9.5pt;"><span>Taxe de séjour <span style="font-size:8pt;color:#777;">(en sus, hors TVA)</span></span><span id="display-taxe-sejour">0,00 €</span></div>
+                    <div id="taxe-sejour-detail" style="font-size:8pt;color:#777;text-align:right;"></div>
+                </div>
+
                 <div class="acompte-box">
                     <!-- Toggle "Acompte payé" — masqué à l'impression -->
                     <div class="no-print" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:7px 10px;background:#f7f6f3;border-radius:6px;border:1px solid var(--border);">
@@ -652,6 +658,7 @@
         // =====================================================================
         // Stocke TTC et montant acompte pour recalculs sans rechargement
         let _lastTotalTTC  = 0;
+        let _lastTaxe      = 0;   // taxe de séjour, ajoutée au montant à payer (jamais à l'acompte ni à la TVA)
         let _lastAcompte   = 0;   // montant acompte versé (personnalisé ou 30% par défaut)
 
         function renderTotals(dossier, fields) {
@@ -673,6 +680,14 @@
             set('display-total-ht',  formatEuro(totalHT));
             set('display-total-tva', formatEuro(totalTVA));
             set('display-total-ttc', formatEuro(totalTTC));
+
+            const taxe = f.taxeSejour;
+            _lastTaxe  = Number(taxe?.total) > 0 ? Math.round(Number(taxe.total) * 100) / 100 : 0;
+            document.getElementById('row-taxe-sejour').style.display = _lastTaxe ? '' : 'none';
+            if (_lastTaxe) {
+                set('display-taxe-sejour', formatEuro(_lastTaxe));
+                set('taxe-sejour-detail', `${formatEuro(taxe.tarif)} par adulte et par nuit × ${taxe.adultes} adulte${taxe.adultes > 1 ? 's' : ''} × ${taxe.nuits} nuit${taxe.nuits > 1 ? 's' : ''}`);
+            }
 
             applyAcompteDisplay(acomptePaye, totalTTC, customMontant);
 
@@ -719,10 +734,10 @@
             if (labelNet) {
                 const pct = totalTTC > 0 ? Math.round(acompte / totalTTC * 100) : 30;
                 labelNet.innerText = paid
-                    ? `SOLDE À PAYER (${100 - pct}%)`
+                    ? (_lastTaxe ? `SOLDE À PAYER (${100 - pct}% + taxe de séjour)` : `SOLDE À PAYER (${100 - pct}%)`)
                     : 'TOTAL À PAYER';
             }
-            if (dispNet) dispNet.innerText = paid ? formatEuro(solde) : formatEuro(totalTTC);
+            if (dispNet) dispNet.innerText = formatEuro((paid ? solde : totalTTC) + _lastTaxe);
         }
 
         // ── Édition inline du montant acompte ──────────────────────────────────

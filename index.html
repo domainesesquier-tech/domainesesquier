@@ -3877,7 +3877,7 @@
             const taxeSej = fi.taxeSejour, avecNuit = f['Date départ'] && f['Date départ'] !== f['Date arrivée'];
             const eurC = v => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
             const ligneTaxe = Number(taxeSej?.total) > 0
-                ? `La taxe de séjour s'ajoute à ce montant : ${eurC(taxeSej.total)} pour ${taxeSej.adultes} adulte${taxeSej.adultes > 1 ? 's' : ''} et ${taxeSej.nuits} nuit${taxeSej.nuits > 1 ? 's' : ''} (${eurC(taxeSej.tarif)} par adulte et par nuit, mineurs exonérés).`
+                ? `La taxe de séjour s'ajoute à ce montant : ${eurC(taxeSej.total)} pour ${taxeSej.adultes} adulte${taxeSej.adultes > 1 ? 's' : ''} et ${taxeSej.nuits} nuit${taxeSej.nuits > 1 ? 's' : ''} (${eurC(taxeSej.tarif)} par adulte et par nuit, mineurs exonérés). Elle se règle avec le solde.`
                 : avecNuit ? `La taxe de séjour s'ajoute à ce montant.` : '';
             const opts = options.length
                 ? `Le devis indique aussi, en option et sans être compris dans ce montant : ${options.join(', ')}. Dites-moi simplement ce qui vous tente.`
