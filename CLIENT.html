@@ -449,7 +449,10 @@
                     document.getElementById('Prénom').value = contact.split(' ')[0] || "";
                     document.getElementById('Nom').value = contact.split(' ').slice(1).join(' ') || "";
                 } else {
+                    // Particulier : le nom du dossier, plus le prénom et le nom du contact (sinon l'enregistrement les effaçait)
                     document.getElementById('Entreprise').value = nomClient;
+                    document.getElementById('Prénom').value = prenomDirect;
+                    document.getElementById('Nom').value = nomDirect;
                 }
 
                 // Téléphone : colonne directe en priorité, sinon legacy depuis Message
@@ -552,7 +555,7 @@
                 const prenom     = (document.getElementById('Prénom')?.value     || '').trim();
                 const nom        = (document.getElementById('Nom')?.value        || '').trim();
                 const fullContactName = (prenom + " " + nom).trim();
-                const nomClient = entreprise && fullContactName ? `${entreprise} (${fullContactName})` : (entreprise || fullContactName || "Sans nom");
+                const nomClient = entreprise && fullContactName && entreprise.toLowerCase() !== fullContactName.toLowerCase() ? `${entreprise} (${fullContactName})` : (entreprise || fullContactName || "Sans nom");
 
                 // Build payload — noms de champs exacts du FIELD_MAP worker, valeurs en string/number (jamais en tableau)
                 const typeVal   = (document.getElementById('Type')?.value   || '').trim();

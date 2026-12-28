@@ -3362,6 +3362,11 @@
             if (typeof raw === 'object') return raw;
             try { return JSON.parse(raw) || {}; } catch (_) { return {}; }
         }
+        // Prénom saisi tout en minuscules ou tout en majuscules : « dylan » → « Dylan »
+        function prenomPropre(v) {
+            const p = String(v || '').trim();
+            return p && (p === p.toLowerCase() || p === p.toUpperCase()) ? p.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : p;
+        }
         function lienEspace(f) {
             const cle = f && f["Espace clé"];
             return cle ? `${location.origin}/mon-sejour?c=${cle}` : '';
@@ -3451,7 +3456,7 @@
             const fmt = v => v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
             const annee = f["Date départ"] ? String(f["Date départ"]).slice(0, 4) : '';
             const acompte = Number(f['Acompte Montant']) || Number(d.financials?.acompte30) || 0;
-            const prenom = (f['Prénom contact'] || '').trim();
+            const prenom = prenomPropre(f['Prénom contact']);
             const doc = seminaire ? 'le devis' : 'le contrat de location';
             return [
                 `Bonjour${prenom ? ' ' + prenom : ''},`, '',
@@ -3690,7 +3695,7 @@
         function modeleSignature(record, m) {
             const f = record.fields || record._raw?.fields || {};
             const n = compteJournal(record.id).signatures + 1;
-            const prenom = String(f['Prénom contact'] || '').trim();
+            const prenom = prenomPropre(f['Prénom contact']);
             const projet = `votre ${objetRelance(record)} ${periodeFr(f['Date arrivée'], f['Date départ'])}`.trim();
             const montant = Number(f['Acompte Montant']) || Number(record.dossier?.financials?.acompte30) || 0;
             const acompte = `l'acompte${montant ? ' de ' + montant.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €' : ''}`;
@@ -3736,7 +3741,7 @@
         function sujetBrochure(record) { return `Votre brochure ${objetRelance(record) === 'séjour' ? 'groupe' : objetRelance(record)} 2027 – Domaine Sesquier`; }
         function modeleBrochure(record) {
             const f = record.fields || record._raw?.fields || {};
-            const prenom = String(f['Prénom contact'] || '').trim();
+            const prenom = prenomPropre(f['Prénom contact']);
             const seg = segBrochure(record);
             const devis = `https://domainesesquier.com/demande-de-devis/?type=${seg}&depuis=mail-brochure`;
             const corps = {
@@ -3791,7 +3796,7 @@
         function modeleRelance(record) {
             const f = record.fields || record._raw?.fields || {};
             const n = compteJournal(record.id).relances + 1;
-            const prenom = String(f['Prénom contact'] || '').trim();
+            const prenom = prenomPropre(f['Prénom contact']);
             const projet = `votre ${objetRelance(record)} ${periodeFr(f['Date arrivée'], f['Date départ'])}`.trim();
             const pers = record.nbPersonnes ? ` (${record.nbPersonnes} personnes)` : '';
             const bonjour = `Bonjour${prenom ? ' ' + prenom : ''},`;
@@ -3840,7 +3845,7 @@
         function modeleEnvoiDevis(record) {
             const f = record.fields || record._raw?.fields || {};
             const seg = record.segment === 'mariage' || record.segment === 'groupe' ? record.segment : 'seminaire';
-            const prenom = String(f['Prénom contact'] || '').trim();
+            const prenom = prenomPropre(f['Prénom contact']);
             const n = Number(record.nbPersonnes) || 0;
             const projet = `votre ${objetRelance(record)} ${periodeFr(f['Date arrivée'], f['Date départ'])}`.replace(/\s+/g, ' ').trim();
             const pers = n ? ` (${n} ${seg === 'mariage' ? 'invités' : 'personnes'})` : '';
