@@ -332,7 +332,8 @@
     "prix": "TTC",
     "base": [
       {
-        "label": "Nuit au domaine (8 gîtes, Champs d'olivier, oliveraie, guinguette, piscine, jardins)",
+        "label": "Couchage + salle de réception, par nuit",
+        "detail": "8 gîtes (40 couchages), salle Champs d'olivier, oliveraie, guinguette, piscine et jardins",
         "code": "nuit",
         "qte": 2,
         "pu": 1750,
@@ -340,15 +341,15 @@
         "cat": "hebergement"
       },
       {
-        "label": "Ménage de fin de séjour",
-        "pu": 500,
+        "label": "Draps, 40 couchages",
+        "qte": 40,
+        "pu": 10,
         "tva": 10,
         "cat": "hebergement"
       },
       {
-        "label": "Draps, 40 couchages",
-        "qte": 40,
-        "pu": 10,
+        "label": "Ménage de fin de séjour",
+        "pu": 500,
         "tva": 10,
         "cat": "hebergement"
       },
@@ -380,7 +381,7 @@
     "packs": {
       "champs_olivier": {
         "label": "Pack réception Champs d'olivier (mobilier, mise en place, son et lumière)",
-        "nom": "salle Champs d'olivier",
+        "nom": "mobilier, son et lumière",
         "detail": "mobilier, mise en place, son et lumière",
         "pu": 1250,
         "tva": 20,

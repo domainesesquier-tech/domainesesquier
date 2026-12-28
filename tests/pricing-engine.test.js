@@ -45,7 +45,7 @@ assert.strictEqual(part10, 4400, 'TVA 10 % mariage = hébergement + linge');
 const angly = compute(grille, { segment: 'mariage', dateArrivee: '2027-12-04', mariage: { vinHonneur: 80, diner: 80, secondeSoiree: true } });
 assert.strictEqual(angly.totaux.ttc, 9562.5, 'Mariage 80 basse saison + 2e soirée');
 assert.strictEqual(angly.lignes.length, 6, 'Mariage : nuits, ménage, draps, réception, 2e soirée, invités');
-assert.deepStrictEqual(m.lignes.slice(0, 3).map(l => [l.qte, l.pu, l.ttc]), [[2, 1750, 3500], [1, 500, 500], [40, 10, 400]], 'Mariage : prix de la nuit, du ménage et des draps');
+assert.deepStrictEqual(m.lignes.slice(0, 3).map(l => [l.qte, l.pu, l.ttc]), [[2, 1750, 3500], [40, 10, 400], [1, 500, 500]], 'Mariage : couchage + salle, draps, ménage');
 const chg = nuits => (compute(grille, { segment: 'groupe', dateArrivee: '2029-07-16', personnes: 22, nuits, options: { draps: 22 } }).lignes.find(l => /^Changement/.test(l.label)) || {}).ttc || 0;
 assert.deepStrictEqual([2, 7, 8, 13, 14, 15].map(chg), [0, 0, 220, 220, 220, 440], 'Changement de draps : 1 fois par semaine');
 assert.ok(!angly.lignes.some(l => /basse saison/.test(l.label)), 'Remise annoncée une seule fois');

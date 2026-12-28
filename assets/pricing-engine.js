@@ -155,7 +155,7 @@
             arrivee: jour(0) || "le jour d'arrivée", depart: jour(2 + (m.nuitsSup || 0)) || 'le jour du départ' };
         const nuits = 2 + (m.nuitsSup || 0);
         s.base.filter(b => b.cat === 'hebergement').forEach(b =>
-            forfait.push(ligne(base, b.label, b.code === 'nuit' ? nuits : (b.qte || 1), b.pu, b.tva, b.cat)));
+            forfait.push({ ...ligne(base, b.label, b.code === 'nuit' ? nuits : (b.qte || 1), b.pu, b.tva, b.cat), ...(b.detail ? { detail: b.detail } : {}) }));
         const fois = changementsDraps(nuits), chg = g.groupe.options.changement_draps;
         if (fois) forfait.push(ligne(base, chg.label, 40 * fois, chg.pu, chg.tva, chg.cat));
         forfait.push({ ...ligne(base, remplir(lib.reception, vars), 1, somme('lieu') + pack.pu, pack.tva, 'lieu'), detail: remplir(lib.reception_detail, vars) });
