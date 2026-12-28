@@ -153,7 +153,7 @@ const API_BASE = (location.hostname === 'localhost' ? 'http://localhost:8788'
 const params = new URLSearchParams(location.search);
 const CLE  = params.get('c') || '';
 const DEMO = params.get('demo') === '1';
-const VERSION_CG = 'CG-2026-12b'; // 12 : solde à 7 jours pour tous ; 12b : annulation par paliers (groupes, mariages) ; les documents signés en CG-2026-11 gardent leur ancien solde
+const VERSION_CG = 'CG-2026-12c'; // 12c : départ des mariages à 15 h (16 h avant) ; 12 : solde à 7 jours pour tous ; 12b : annulation par paliers (groupes, mariages) ; les documents signés en CG-2026-11 gardent leur ancien solde
 
 const EMETTEURS = {
   ozza:   { nom: 'OZZA SASU', siret: '903 246 478 00015', banque: 'BNP Paribas', iban: 'FR76 3000 4006 4000 0107 8926 886', bic: 'BNPAFRPPXXX',
@@ -168,9 +168,10 @@ const CAPACITE = { 'Acacia': 'jusqu’à 6 personnes', 'Hibiscus': 'jusqu’à 8
 // Documents signés avant décembre 2026 : ces deux logements ne sont plus proposés mais peuvent y figurer
 const CAPACITE_ANCIENNE = { 'Clos Josette': 'jusqu’à 2 personnes', 'Sous les toits': 'la maison, 4 chambres' };
 
-// Mariage : accès 12 h et départ 16 h compris dans le forfait réception (contrats signés avant : texte d'origine)
+// Mariage : accès 12 h et départ 15 h compris dans le forfait réception (contrats signés avant : texte d'origine)
 const heuresMariage = s => segmentOf(s) === 'mariage' && s.espace?.signature?.version !== 'CG-2026-11';
 const ancienneAnnulation = s => ['CG-2026-11', 'CG-2026-12'].includes(s.espace?.signature?.version);
+const departMariage = s => ['CG-2026-12', 'CG-2026-12b'].includes(s.espace?.signature?.version) ? '16 h' : '15 h';
 const ancienSolde = s => s.espace?.signature?.version === 'CG-2026-11';
 const estJournee = s => !!s.arrivee && segmentOf(s) === 'seminaire' && s.arrivee === s.depart;
 // Date limite du solde, en toutes lettres : 7 jours avant l'arrivée ; déjà passée quand la réservation est plus tardive
@@ -196,7 +197,7 @@ function blocEssentiel(s) {
     'Annulation : acompte conservé, puis 50 % à J-29, 75 % à J-14 et 100 % à 7 jours ou moins',
     ...(estJournee(s) ? [] : ['Chambres dès 15 h le jour d’arrivée, libérées à 11 h le jour du départ']),
   ] : [
-    heuresMariage(s) ? 'Accès au domaine dès 12 h le jour d’arrivée, départ à 16 h le dernier jour' : 'Arrivée dès 15 h, départ avant 11 h',
+    heuresMariage(s) ? 'Accès au domaine dès 12 h le jour d’arrivée, départ à ' + departMariage(s) + ' le dernier jour' : 'Arrivée dès 15 h, départ avant 11 h',
     `Solde ${dateSolde(s)}`,
     `Dépôt de garantie de ${eur(seg === 'mariage' ? 2000 : 1000)}, non encaissé, rendu après l’état des lieux`,
     ancienneAnnulation(s) ? 'Annulation plus de 15 jours avant : seul l’acompte est conservé ; ensuite, le total est dû'
@@ -319,7 +320,7 @@ function blocConditions(s) {
   ].join('');
   return [
     art('Nature de la location', 'Location saisonnière de logements meublés pour la durée indiquée, non renouvelable, régie par ce contrat et, à défaut, par le Code civil. Le contrat est personnel : sous-location et cession interdites. Le nombre de personnes ne doit pas dépasser celui convenu.'),
-    art('Arrivée, départ et état des lieux', (heuresMariage(s) ? 'Accès au domaine dès 12 h le jour d’arrivée, départ à 16 h le dernier jour.' : 'Arrivée à partir de 15 h, départ avant 11 h.') + ' Les clés sont remises en mains propres après paiement du solde et remise du dépôt de garantie. Un état des lieux est fait à l’arrivée et au départ ; vous avez 24 h pour nous signaler toute anomalie à l’arrivée.'),
+    art('Arrivée, départ et état des lieux', (heuresMariage(s) ? 'Accès au domaine dès 12 h le jour d’arrivée, départ à ' + departMariage(s) + ' le dernier jour.' : 'Arrivée à partir de 15 h, départ avant 11 h.') + ' Les clés sont remises en mains propres après paiement du solde et remise du dépôt de garantie. Un état des lieux est fait à l’arrivée et au départ ; vous avez 24 h pour nous signaler toute anomalie à l’arrivée.'),
     art('Paiement et dépôt de garantie', (ancienSolde(s) ? '' : `Solde ${dateSolde(s)}. `) + 'La réservation est ferme à la signature et à réception de l’acompte ; sans acompte sous 7 jours, les dates peuvent être proposées à d’autres clients. Le dépôt de garantie couvre dégradations, pertes de clés ou d’objets et ménage supplémentaire si les lieux sont laissés très sales. Il n’est pas encaissé et il est rendu au plus tard 7 jours après le départ, déduction faite des sommes justifiées.'),
     art('Annulation', (ancienneAnnulation(s) ? 'Plus de 15 jours avant l’arrivée : l’acompte reste acquis, rien d’autre n’est dû. À 15 jours ou moins : le prix total est dû.'
       : 'Plus de 30 jours avant l’arrivée : l’acompte reste acquis, rien d’autre n’est dû. De 30 à 16 jours avant : 50 % du total. De 15 à 8 jours : 75 %. À 7 jours ou moins : 100 %. L’acompte déjà versé est déduit de ces montants.') + ' En cas de force majeure (mesure sanitaire ou administrative, ou état de santé du locataire ou d’un proche, avec certificat médical), le loueur peut renoncer à tout ou partie du montant. Un séjour écourté n’ouvre pas droit à remboursement.'),
@@ -383,7 +384,7 @@ function carteSejour(s, c) {
       ${c.etape === 'demande' ? bloc('Projet', type) : ''}
       ${c.journee ? bloc('Date', dCourt(s.arrivee))
         : bloc('Arrivée', s.arrivee ? dCourt(s.arrivee) : 'À préciser', heures ? (heuresMariage(s) ? 'dès 12 h' : 'à partir de 15 h') : '')
-        + bloc('Départ', s.depart ? dCourt(s.depart) : 'À préciser', (heures ? (heuresMariage(s) ? 'à 16 h' : 'avant 11 h') : '') + (c.nuits ? `${heures ? ', ' : ''}${c.nuits} nuit${c.nuits > 1 ? 's' : ''}` : ''))}
+        + bloc('Départ', s.depart ? dCourt(s.depart) : 'À préciser', (heures ? (heuresMariage(s) ? 'à ' + departMariage(s) : 'avant 11 h') : '') + (c.nuits ? `${heures ? ', ' : ''}${c.nuits} nuit${c.nuits > 1 ? 's' : ''}` : ''))}
       ${bloc('Personnes', s.personnes || 'À préciser', heures && s.personnes ? 'au maximum' : '')}
     </div>
     ${c.etape === 'demande' ? `<p class="s" style="margin:18px 0 0">Un détail a changé ? Écrivez-nous : ${contact}</p>` : ''}
