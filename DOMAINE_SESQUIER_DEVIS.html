@@ -2031,7 +2031,7 @@
             addSubtotalRow("Réception", "subtotal-reception");
         }
 
-        // Échéancier mariage : 30 % à la signature, 40 % à J-180, solde à J-30
+        // Échéancier mariage : 30 % à la signature, 40 % à J-180, solde à J-7
         function renderEcheancier() {
             const li = document.getElementById('cond-reglement');
             const f = window._liveFields || currentRecord?.fields || {};
@@ -2040,7 +2040,7 @@
             const arr = f["Date arrivée"] ? new Date(f["Date arrivée"]) : null;
             const jm = n => { if (!arr) return `J-${n}`; const d = new Date(arr); d.setDate(d.getDate() - n); return d.toLocaleDateString('fr-FR'); };
             const m = x => formatEuro(Math.round(ttc * x * 100) / 100);
-            li.innerHTML = `• <strong>Échéancier :</strong> acompte 30 % à la signature (${m(.3)}) · 40 % le ${jm(180)} (${m(.4)}) · solde 30 % le ${jm(30)} (${m(.3)}).`;
+            li.innerHTML = `• <strong>Échéancier :</strong> acompte 30 % à la signature (${m(.3)}) · 40 % le ${jm(180)} (${m(.4)}) · solde 30 % le ${jm(7)} (${m(.3)}).`;
         }
 
         // Remise commerciale : section dédiée, juste avant les totaux
