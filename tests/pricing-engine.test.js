@@ -22,9 +22,9 @@ const cas = [
     ['Groupe basse saison janvier', compute(grille, { segment: 'groupe', dateArrivee: '2027-01-15', personnes: 30, nuits: 2 }).totaux.ttc, 3500],
     ['Groupe fêtes (pas de remise)', compute(grille, { segment: 'groupe', dateArrivee: '2026-12-30', personnes: 30, nuits: 2 }).totaux.ttc, 4000],
     // Mariage : forfait
-    ['Mariage 40 convives Champs d\'olivier', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-19', mariage: { vinHonneur: 40, diner: 40 } }).totaux.ttc, 6800],
+    ['Mariage 40 convives Champs d\'olivier', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-19', mariage: { vinHonneur: 40, diner: 40 } }).totaux.ttc, 6900],
     ['Mariage 80 au dîner, 100 au vin d\'honneur', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-19', mariage: { vinHonneur: 100, diner: 80 } }).totaux.ttc, 10500],
-    ['Mariage 3 nuits', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-18', mariage: { diner: 40, nuitsSup: 1 } }).totaux.ttc, 8550],
+    ['Mariage 3 nuits', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-18', mariage: { diner: 40, nuitsSup: 1 } }).totaux.ttc, 8650],
     ['Mariage 80 basse saison', compute(grille, { segment: 'mariage', dateArrivee: '2027-02-13', mariage: { vinHonneur: 80, diner: 80 } }).totaux.ttc, 8585],
     ['Mariage 2 soirées Archipel, 80', compute(grille, { segment: 'mariage', dateArrivee: '2027-06-19', mariage: { vinHonneur: 80, diner: 80, secondeSoiree: true } }).totaux.ttc, 11350],
 ];

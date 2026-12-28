@@ -377,7 +377,7 @@
         "label": "Pack réception Champs d'olivier (mobilier, mise en place, son et lumière)",
         "nom": "salle Champs d'olivier",
         "detail": "privatisation du lieu, mobilier, mise en place, son et lumière",
-        "pu": 0,
+        "pu": 100,
         "tva": 20,
         "max": 40
       },
