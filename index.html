@@ -3449,29 +3449,32 @@
         }
 
         // Message prêt à envoyer avec le lien (vouvoiement, signé par la bonne personne selon la société émettrice)
+        // Le texte suit l'étape du dossier ; null tant que le devis n'est pas envoyé (le premier contact est le mail du devis, onglet Suivi)
         function messageEspace(record, url) {
             const f = record.fields || {};
             let d = {}; try { d = JSON.parse(f['DOSSIER JSON'] || '{}'); } catch (_) {}
+            if (['à traiter', 'annulé'].includes(record.statut)) return null;
             const seminaire = record.segment === 'seminaire' || (d.companyProfile || '') === 'foudre';
-            const fmt = v => v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
-            const annee = f["Date départ"] ? String(f["Date départ"]).slice(0, 4) : '';
-            const acompte = Number(f['Acompte Montant']) || Number(d.financials?.acompte30) || 0;
+            const montant = Number(f['Acompte Montant']) || Number(d.financials?.acompte30) || 0;
+            const acompte = `l'acompte${montant ? ' de ' + montant.toLocaleString('fr-FR') + ' €' : ''}`;
             const prenom = prenomPropre(f['Prénom contact']);
-            const doc = seminaire ? 'le devis' : 'le contrat de location';
-            return [
-                `Bonjour${prenom ? ' ' + prenom : ''},`, '',
-                `Votre espace pour ${seminaire ? 'votre séminaire' : 'votre séjour'} au Domaine Sesquier${f["Date arrivée"] ? ` du ${fmt(f["Date arrivée"])} au ${fmt(f["Date départ"])} ${annee}` : ''} est prêt :`,
-                url, '',
-                `Vous y trouverez le récapitulatif et le prix, et vous pourrez signer ${doc} en ligne en deux minutes.`
-                + ` L'IBAN pour l'acompte${acompte ? ' de ' + acompte.toLocaleString('fr-FR') + ' €' : ''} y figure aussi, ainsi qu'un formulaire pour nous dire qui dort où et à quelle heure vous arrivez.`, '',
-                'Ce lien est personnel : gardez-le, il vous servira jusqu’à votre arrivée.', '',
-                'À très vite,',
-                seminaire ? 'Waël' : 'Najat et Noureddine',
-                'Domaine Sesquier',
-            ].join('\n');
+            const doc = seminaire ? 'le devis' : 'le contrat';
+            const projet = `votre ${objetRelance(record)} ${periodeFr(f['Date arrivée'], f['Date départ'])}`.replace(/\s+/g, ' ').trim();
+            const nuit = f['Date départ'] && f['Date départ'] !== f['Date arrivée'];
+            const corps = !espaceData(f).signature
+                ? [`Voici le lien vers votre espace personnel pour ${projet} :`, url, `Vous y retrouverez le détail de notre proposition, le prix et les conditions. Quand vous serez prêts, vous pourrez y signer ${doc} en ligne.`]
+                : !f['Acompte Payé']
+                ? [`Merci, ${doc} est bien signé. Pour confirmer définitivement ${projet}, il reste à régler ${acompte}. L'IBAN figure dans votre espace personnel :`, url]
+                : [`Votre acompte est bien reçu, merci ! Pour préparer ${projet}, il nous manque quelques informations : ${nuit ? 'qui dort où, ' : ''}votre heure d'arrivée et les éventuelles allergies. Tout se remplit dans votre espace personnel :`, url];
+            return [`Bonjour${prenom ? ' ' + prenom : ''},`, ...corps,
+                'Une question ? Répondez simplement à ce message.',
+                `Bien cordialement,\n${seminaire ? 'Waël' : 'Najat et Noureddine'}\nDomaine Sesquier`].join('\n\n');
         }
         function blocMessageEspace(record, url) {
             const msg = messageEspace(record, url);
+            if (!msg) return record.statut === 'annulé' ? '' : `<div class="rooming-titre" style="margin-top:8px"><i class="fa-regular fa-paper-plane"></i> Message pour le client</div>
+                <p class="rooming-texte">Le devis n'est pas encore envoyé. Le premier message est le mail du devis, dans l'onglet Suivi : il contient déjà ce lien. En attendant, le client voit seulement que sa demande est bien arrivée, sans prix ni signature.</p>
+                <div class="rooming-actions"><button class="btn-secondaire" onclick="openDocForRecord('suivi', '${record.id}')"><i class="fa-solid fa-paper-plane"></i> Aller au mail du devis</button></div>`;
             const mail = (record.email || '').trim();
             let wa = (record.phone || '').replace(/\D/g, '');
             if (wa.length === 10 && wa.startsWith('0')) wa = '33' + wa.slice(1);
@@ -3479,7 +3482,7 @@
                 <textarea id="espace-message" rows="9" style="width:100%;font:inherit;font-size:13px;padding:10px;border:1px solid var(--border);border-radius:10px;resize:vertical">${escapeHtml(msg)}</textarea>
                 <div class="rooming-actions">
                     <button class="btn-secondaire" onclick="navigator.clipboard.writeText(document.getElementById('espace-message').value).then(() => showSyncBanner('Message copié'))"><i class="fa-regular fa-copy"></i> Copier le message</button>
-                    ${mail ? `<a class="btn-secondaire" href="mailto:${escapeHtml(mail)}?subject=${encodeURIComponent('Votre espace client — Domaine Sesquier')}&body=${encodeURIComponent(msg)}"><i class="fa-regular fa-envelope"></i> Ouvrir dans un mail</a>` : ''}
+                    ${mail ? `<a class="btn-secondaire" href="mailto:${escapeHtml(mail)}?subject=${encodeURIComponent('Votre espace client | Domaine Sesquier')}&body=${encodeURIComponent(msg)}"><i class="fa-regular fa-envelope"></i> Ouvrir dans un mail</a>` : ''}
                     ${wa.length >= 10 ? `<a class="btn-secondaire" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
                 </div>
                 <p class="rooming-texte" style="font-size:12px">Tu peux modifier le texte avant de le copier. Le mail et WhatsApp s'ouvrent avec le message d'origine.</p>`;
