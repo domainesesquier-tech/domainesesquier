@@ -376,7 +376,7 @@
       "champs_olivier": {
         "label": "Pack réception Champs d'olivier (mobilier, mise en place, son et lumière)",
         "nom": "salle Champs d'olivier",
-        "detail": "salle Champs d'olivier, privatisation du lieu, mobilier, mise en place, son et lumière",
+        "detail": "privatisation du lieu, mobilier, mise en place, son et lumière",
         "pu": 0,
         "tva": 20,
         "max": 40
@@ -384,7 +384,7 @@
       "archipel": {
         "label": "Pack réception Archipel (salle, scène, son, lumière, bar + mobilier)",
         "nom": "salle Archipel",
-        "detail": "salle Archipel, privatisation du lieu, scène, son, lumière, bar et mobilier",
+        "detail": "privatisation du lieu, scène, son, lumière, bar et mobilier",
         "pu": 2500,
         "tva": 20
       }
