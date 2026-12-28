@@ -44,7 +44,7 @@ const SesquierConstants = {
         { name: "Hibiscus", cap: 8, beds: "1 lit double, 6 simples", remarks: "Idéal pour grands groupes" },
         { name: "Pivoine", cap: 4, beds: "1 lit double, 2 simples", remarks: "Configuration classique" },
         { name: "Belle de nuit", cap: 6, beds: "1 lit double, 2 simples, 1 canapé 2p", remarks: "Canapé convertible 2 places" },
-        { name: "Iris", cap: 4, beds: "1 lit double, 2 simples", remarks: "Configuration classique" },
+        { name: "Iris", cap: 6, beds: "1 lit double, 2 simples, 2 lits d'appoint au salon", remarks: "2 couchages d'appoint dans le salon" },
         { name: "Rose", cap: 4, beds: "1 lit double, 1 canapé 2p", remarks: "Canapé convertible 2 places" },
         { name: "Figuier", cap: 2, beds: "1 lit double", remarks: "Gîte romantique pour 2" },
         { name: "Jasmin", cap: 4, beds: "1 lit double conv, 1 canapé 1p, 1 appoint", remarks: "Lit double convertible + lit d'appoint" },

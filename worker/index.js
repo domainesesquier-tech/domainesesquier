@@ -832,8 +832,16 @@ export default {
           meals: { mode: q.restauration === "pension" ? "pension" : (q.restauration === "aucune" ? "libre" : "demi"), counts },
           questionnaire: { reponses: q, estimation: p.estimation || null, origine: txt(p.origine, 300) },
         };
+        // Espace client créé dès la demande : même alphabet que nouvelleCleEspace() (index.html), tirage sans biais
+        const alphaCle = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        let cle = "";
+        while (cle.length < 24) {
+          for (const o of crypto.getRandomValues(new Uint8Array(32))) {
+            if (o < 256 - (256 % alphaCle.length) && cle.length < 24) cle += alphaCle[o % alphaCle.length];
+          }
+        }
         const row = {
-          id: newRecId(),
+          id: newRecId(), espace_cle: cle,
           nom_client: txt(c.organisation) || `${txt(c.prenom)} ${txt(c.nom)}`.trim(),
           entreprise: txt(c.organisation) || null,
           prenom_contact: txt(c.prenom), nom_contact: txt(c.nom),
@@ -861,7 +869,8 @@ export default {
           const alerte = fetch(env.NOTIF_URL, {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              id: row.id, segment: seg, type: row.type, nom_client: row.nom_client,
+              id: row.id, espace: `https://admin.domainesesquier.com/mon-sejour?c=${cle}`,
+              segment: seg, type: row.type, nom_client: row.nom_client,
               contact: `${txt(c.prenom)} ${txt(c.nom)}`.trim(), prenom: row.prenom_contact, organisation: row.entreprise,
               email: row.email, telephone: row.telephone, journee_etude: !!q.journeeEtude,
               date_arrivee: row.date_arrivee, date_depart: row.date_depart, personnes: nb,
@@ -870,7 +879,7 @@ export default {
           }).catch(e => console.error("Alerte mail :", e.message));
           if (ctx && ctx.waitUntil) ctx.waitUntil(alerte); else await alerte;
         }
-        return json({ ok: true }, 201, env, requestOrigin);
+        return json(interne ? { ok: true } : { ok: true, cle }, 201, env, requestOrigin);
       }
 
       // ── ESPACE CLIENT « Mon séjour » (mon-sejour.html) ──
@@ -918,7 +927,8 @@ export default {
               } }),
             });
             if (!out?.ok) {
-              const m = { deja_signe: "Ce document est déjà signé.", annule: "Cette réservation est annulée." }[out?.erreur] || "Signature impossible, réessayez.";
+              const m = { deja_signe: "Ce document est déjà signé.", annule: "Cette réservation est annulée.",
+                devis_non_pret: "Votre devis n'est pas encore prêt à être signé. Nous vous écrivons dès qu'il est disponible." }[out?.erreur] || "Signature impossible, réessayez.";
               return json({ error: { message: m } }, 409, env, requestOrigin);
             }
             // Alerte « document signé » (script Google NOTIF_URL) : contact@, plus copie au père pour les dossiers OZZA

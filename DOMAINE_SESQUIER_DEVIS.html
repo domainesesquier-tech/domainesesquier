@@ -786,7 +786,7 @@
                     <li contenteditable="true">• <strong>Validité :</strong> 15 jours à compter de l'émission.</li>
                     <li id="cond-effectif" contenteditable="true">• <strong>Effectif :</strong> L'effectif indiqué au devis constitue le nombre minimum facturable. Toute réduction notifiée par écrit plus de 30 jours avant le début du séjour donnera lieu à un ajustement des coûts d'hébergement et de restauration. Les prestations forfaitaires (accès au domaine, coordination, animations, transport) restent intégralement dues.</li>
                     <li id="cond-effectif-def" contenteditable="true" style="display:none;"></li>
-                    <li id="cond-reglement" contenteditable="true">• <strong>Règlement :</strong> Acompte de 30% à la réservation, solde à l'arrivée.</li>
+                    <li id="cond-reglement" contenteditable="true">• <strong>Règlement :</strong> Acompte de 30% à la réservation, solde au plus tard 30 jours avant l'arrivée.</li>
                     <li contenteditable="true">• <strong>Annulation :</strong> Acompte conservé. J-29/J-15 : 50%. J-14/J-8 : 75%. Moins de J-7 : 100%.</li>
                     <li id="cond-divers" contenteditable="true">• <strong>Divers :</strong> Chambres disponibles à 15h ou avant selon demandes (arrivée). Libérées à 11h, flexible selon déroulé du séjour (départ).</li>
                     <li id="cond-option" contenteditable="true" style="display:none;"></li>
@@ -2085,7 +2085,7 @@
                     : seg === 'mariage'
                     ? inclusMariage(fields)
                     : seg === 'groupe'
-                    ? '<strong>Inclus :</strong> 8 gîtes réunis pour votre groupe (35 couchages) · salle Champs d\'olivier · piscine et jardins · ménage de fin de séjour'
+                    ? '<strong>Inclus :</strong> 8 gîtes réunis pour votre groupe (40 couchages) · salle Champs d\'olivier · piscine et jardins · ménage de fin de séjour'
                     : '<strong>Inclus :</strong> le domaine pour votre groupe · lits faits, draps et serviettes · ménage de fin de séjour · référent joignable chaque jour';
                 box.style.display = 'block';
             }
@@ -2111,7 +2111,7 @@
                 if (!li.dataset.defaut) li.dataset.defaut = li.innerHTML;
                 li.innerHTML = seg === 'mariage' ? txtMariage : li.dataset.defaut;
             });
-            // Séminaire : effectif arrêté à J-30, solde réglé avant l'arrivée
+            // Séminaire : effectif arrêté à J-30, solde réglé à J-30
             const ef = document.getElementById('cond-effectif-def');
             if (ef) ef.style.display = seg === 'seminaire' ? '' : 'none';
             const rg = document.getElementById('cond-reglement');
@@ -2124,7 +2124,7 @@
                 const finOption = dateDevis(); finOption.setDate(finOption.getDate() + 15);
                 const jmEffectif = () => { if (!arr) return 'J-30'; const d = new Date(arr); d.setDate(d.getDate() - 30); return 'le ' + (d < finOption ? finOption : d).toLocaleDateString('fr-FR'); };
                 if (ef) ef.innerHTML = `• <strong>Effectif définitif :</strong> à confirmer par écrit au plus tard ${jmEffectif()} ; il sert de base à la facture de solde, toute absence ultérieure reste due.`;
-                if (rg) rg.innerHTML = `• <strong>Règlement :</strong> acompte de 30 % à la signature · solde sur facture, à régler au plus tard ${jm(7)}, avant l'arrivée · consommations sur place facturées après le séjour.`;
+                if (rg) rg.innerHTML = `• <strong>Règlement :</strong> acompte de 30 % à la signature · solde sur facture, à régler au plus tard ${jm(30)} · consommations sur place facturées après le séjour.`;
             }
             renderEcheancier();
         }

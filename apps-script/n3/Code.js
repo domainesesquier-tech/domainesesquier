@@ -71,16 +71,20 @@ function envoyerAccuse(d) {
   const attente = 'En attendant votre devis, découvrez le domaine dans notre brochure :';
   const calendrier = CALENDRIER + (d.date_arrivee ? '?mois=' + String(d.date_arrivee).slice(0, 7) : '');
   const dispos = 'Nos disponibilités sont aussi visibles en direct sur notre calendrier :';
+  const espace = /^https:\/\/admin\.domainesesquier\.com\/mon-sejour\?c=[A-Za-z0-9]{24}$/.test(d.espace || '') ? d.espace : '';
+  const suivi = 'Votre page personnelle vous accompagne jusqu’à votre arrivée. Vous y retrouvez votre demande, puis votre devis :';
   const signature = ['Waël Smali · 06 83 96 80 56',
     'Domaine Sesquier — Gîtes, accueil de groupes, séminaires, événements',
     '4 plan du Sesquier, 34140 Mèze · domainesesquier.com'];
 
-  const texte = [bonjour, '', intro, ...points.map(p => '• ' + p), '', suite, '', attente, brochure, '', dispos, calendrier, '', 'Bien cordialement,', '', ...signature].join('\n');
+  const texte = [bonjour, '', intro, ...points.map(p => '• ' + p), '', suite, ...(espace ? ['', suivi, espace] : []), '', attente, brochure, '', dispos, calendrier, '', 'Bien cordialement,', '', ...signature].join('\n');
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#1f2a1c">
     <p>${esc(bonjour)}</p>
     <p>${esc(intro)}</p>
     <ul>${points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
     <p>${esc(suite)}</p>
+    ${espace ? `<p>${esc(suivi)}</p>
+    <p><a href="${espace}" style="display:inline-block;background:#2C4226;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none">Suivre ma demande</a></p>` : ''}
     <p>${esc(attente)}</p>
     <p><a href="${brochure}" style="display:inline-block;background:#2C4226;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none">Voir la brochure</a></p>
     <p>${esc(dispos)}</p>

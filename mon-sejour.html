@@ -5,102 +5,145 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Mon séjour — Domaine Sesquier</title>
+<title>Mon séjour | Domaine Sesquier</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --vert: #2D4A30; --nuit: #131E13; --texte: #333; --doux: #6B7360; --sauge: #9BAA90;
-    --fond: #F7F3EF; --fond-2: #EDF0E4; --blanc: #fff; --ligne: #DDE2D2; --alerte: #B46E53; --ok: #2D6A4F;
+    --vert: #2d4a30; --nuit: #131e13; --accent: #92c47a; --texte: #2b332a; --doux: #5c6654;
+    --fond: #f4f2ee; --fond-2: #eaf0e3; --blanc: #fff; --ligne: #dcdfd2; --alerte: #a4502f; --ok: #2d6a4f;
+    --titre: 'Libre Baskerville', Georgia, serif; --corps: 'Outfit', system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fond); color: var(--texte); font-family: 'Hanken Grotesk', sans-serif; font-size: 16px; line-height: 1.5; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 64px; }
-  h1, h2, h3 { font-family: 'Newsreader', serif; font-weight: 500; color: var(--vert); letter-spacing: -0.01em; margin: 0; }
-  h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.05; }
-  h2 { font-size: 24px; margin-bottom: 12px; }
-  h3 { font-size: 18px; margin: 14px 0 4px; }
-  a { color: var(--vert); }
-  .marque { font-family: 'Newsreader', serif; font-size: 18px; color: var(--vert); margin-bottom: 18px; }
-  .chapo { font-size: 18px; color: var(--nuit); margin: 10px 0 0; }
-  .etapes { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; padding: 0; list-style: none; }
-  .etapes li { border: 1px solid var(--nuit); border-radius: 100px; padding: 6px 14px; font-size: 14px; background: var(--blanc); }
-  .etapes li.fait { background: var(--vert); border-color: var(--vert); color: #fff; }
-  .etapes li.fait::before { content: '✓ '; }
-  .carte { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 16px; padding: 22px; margin-top: 16px; }
-  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--doux); }
-  .v { font-family: 'Newsreader', serif; font-size: 22px; color: var(--vert); line-height: 1.2; }
-  .s { font-size: 14px; color: var(--doux); }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  td { padding: 7px 0; border-bottom: 1px solid var(--ligne); vertical-align: top; }
-  td.n { text-align: right; white-space: nowrap; padding-left: 12px; }
-  tr.cat td { font-weight: 700; color: var(--vert); border-bottom: none; padding-top: 14px; }
-  tr.total td { font-weight: 700; font-size: 17px; border-top: 1px solid var(--nuit); border-bottom: none; }
-  tr.sous td { color: var(--doux); font-size: 14px; }
-  .qte { color: var(--doux); font-size: 13px; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 100px; padding: 2px 10px; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font-family: var(--corps); font-size: 17px; line-height: 1.55; }
+  h1, h2, h3 { font-family: var(--titre); font-weight: 400; color: var(--vert); margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.18; }
+  h2 { font-size: 23px; line-height: 1.3; margin-bottom: 14px; }
+  h3 { font-family: var(--corps); font-weight: 600; font-size: 17px; margin: 18px 0 4px; }
+  a { color: var(--vert); text-underline-offset: 3px; }
+  p { margin: 0 0 12px; }
+  section, .cible { scroll-margin-top: 16px; }
+
+  .entete { background: var(--nuit) center / cover no-repeat; color: #fff; }
+  .entete.photo { background-image: linear-gradient(rgba(19,30,19,.5), rgba(19,30,19,.82)), var(--photo); }
+  .entete > div { max-width: 800px; margin: 0 auto; padding: 24px 20px 84px; }
+  .entete.photo > div { padding-top: 24px; padding-bottom: 104px; }
+  .marque { font-family: var(--titre); font-size: 16px; margin-bottom: 48px; }
+  .entete h1 { color: #fff; overflow-wrap: anywhere; }
+  .entete p { font-size: 19px; color: #e3ead9; margin: 14px 0 0; }
+  .wrap { max-width: 800px; margin: -52px auto 0; padding: 0 16px 72px; }
+
+  .prochaine, .carte { border-radius: 16px; padding: 28px; }
+  .prochaine { background: var(--blanc); box-shadow: 0 10px 30px rgba(19,30,19,.12); }
+  .prochaine h2 { font-size: 26px; margin-bottom: 8px; }
+  .prochaine p { max-width: 58ch; }
+  .carte { background: var(--blanc); border: 1px solid var(--ligne); margin-top: 16px; }
+  .carte.verte { background: var(--vert); border-color: var(--vert); color: #eef3e8; }
+  .carte.verte h2 { color: #fff; }
+  .carte.verte .bouton { background: var(--accent); border-color: var(--accent); color: var(--nuit); }
+
+  .etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--doux); }
+  .etapes li { border-top: 4px solid var(--ligne); padding-top: 8px; line-height: 1.3; }
+  .etapes li.fait { border-color: var(--vert); color: var(--vert); }
+  .etapes li[aria-current] { border-color: var(--accent); color: var(--nuit); font-weight: 600; }
+
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  .k { font-size: 14px; color: var(--doux); }
+  .v { font-family: var(--titre); font-size: 21px; color: var(--vert); line-height: 1.35; }
+  .s { font-size: 15px; color: var(--doux); }
+  .suite { margin: 0; padding-left: 22px; }
+  .suite li { margin-bottom: 10px; padding-left: 4px; }
+  .gites { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 16px; margin: 6px 0 0; padding: 0; list-style: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+  td { padding: 9px 0; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+  td.n { text-align: right; white-space: nowrap; padding-left: 14px; }
+  tr.cat td { font-weight: 600; color: var(--vert); border-bottom: none; padding-top: 16px; }
+  tr.total td { font-weight: 600; font-size: 20px; color: var(--vert); border-bottom: none; padding-top: 14px; }
+  tr.sous td { color: var(--doux); font-size: 15px; }
+  .qte { color: var(--doux); font-size: 14px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 600; border-radius: 100px; padding: 2px 10px; }
   .tag.ok { background: var(--ok); color: #fff; }
   .tag.attente { background: var(--fond-2); color: var(--vert); }
-  .iban { background: var(--fond-2); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-top: 12px; word-break: break-word; }
-  details { border-top: 1px solid var(--ligne); padding: 10px 0; }
-  details:last-child { border-bottom: 1px solid var(--ligne); }
-  summary { cursor: pointer; font-weight: 600; color: var(--nuit); }
-  details p, details li { font-size: 15px; }
-  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  .iban { background: var(--fond-2); border-radius: 12px; padding: 16px; font-size: 15px; margin-top: 16px; }
+  .iban strong { overflow-wrap: anywhere; }
+  .iban button { margin-top: 10px; padding: 8px 18px; }
+
+  details { border-top: 1px solid var(--ligne); padding: 12px 0; }
+  details:last-of-type { border-bottom: 1px solid var(--ligne); }
+  summary { cursor: pointer; font-weight: 600; color: var(--nuit); min-height: 28px; }
+  details p { font-size: 16px; margin: 8px 0 4px; }
+  details.dossier { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 16px; padding: 22px 28px; margin-top: 16px; }
+  details.dossier > summary { font-family: var(--titre); font-weight: 400; font-size: 20px; color: var(--vert); }
+  details.dossier .carte { border: none; border-top: 1px solid var(--ligne); border-radius: 0; padding: 22px 0 6px; }
+
+  label { display: block; font-weight: 600; font-size: 15px; margin: 14px 0 5px; }
   input[type=text], input[type=tel], input[type=time], input[type=number], textarea {
-    width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #B9C0AE; border-radius: 10px; background: #fff; color: var(--texte);
+    width: 100%; font: inherit; padding: 11px 13px; border: 1px solid #8d967f; border-radius: 10px; background: #fff; color: var(--texte);
   }
   textarea { min-height: 64px; resize: vertical; }
-  input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible, canvas:focus-visible { outline: 3px solid var(--sauge); outline-offset: 2px; }
-  .ligne-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .ligne-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .case { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: 15px; margin-top: 14px; }
-  .case input { width: 22px; height: 22px; margin-top: 1px; flex-shrink: 0; accent-color: var(--vert); }
-  .pad { position: relative; margin-top: 6px; }
-  canvas { width: 100%; height: 170px; border: 1px dashed var(--doux); border-radius: 12px; background: #fff; touch-action: none; display: block; }
-  .pad .aide-pad { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; color: #B0B6A5; pointer-events: none; font-size: 15px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
-  button, .bouton { font: inherit; font-size: 15px; border-radius: 100px; padding: 12px 24px; cursor: pointer; border: 1px solid var(--nuit); background: transparent; color: var(--nuit); text-decoration: none; display: inline-block; }
-  button.plein, .bouton.plein { background: var(--vert); border-color: var(--vert); color: #fff; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  button.lien { border: none; padding: 6px 2px; text-decoration: underline; }
-  .message { font-size: 14px; margin-top: 8px; min-height: 20px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .ligne-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .ligne-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; align-items: end; }
+  .case { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; font-size: 16px; }
+  .case input { width: 24px; height: 24px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--vert); }
+  .pad { position: relative; }
+  canvas { width: 100%; height: 170px; border: 1px dashed #8d967f; border-radius: 12px; background: #fff; touch-action: none; display: block; }
+  .pad .aide-pad { position: absolute; inset: 50% 0 auto; transform: translateY(-50%); text-align: center; color: #6f7766; pointer-events: none; font-size: 16px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; align-items: center; }
+  button, .bouton { font: inherit; font-weight: 500; border-radius: 100px; padding: 12px 24px; cursor: pointer; border: 1px solid var(--vert); background: transparent; color: var(--vert); text-decoration: none; display: inline-block; }
+  button.plein, .bouton.plein { background: var(--vert); color: #fff; }
+  button:hover, .bouton:hover { filter: brightness(1.12); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.lien { border: none; padding: 10px 4px; text-decoration: underline; }
+  .message { font-size: 15px; margin-top: 10px; min-height: 22px; }
   .message.erreur { color: var(--alerte); }
   .message.ok { color: var(--ok); }
-  .signe { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .signe { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
   .signe img { max-width: 220px; max-height: 80px; border: 1px solid var(--ligne); border-radius: 8px; background: #fff; }
-  .gite { border-bottom: 1px solid var(--ligne); padding-bottom: 8px; }
-  .etat { text-align: center; padding: 80px 16px; color: var(--doux); }
-  .prochaine { background: var(--nuit); color: #fff; border-radius: 16px; padding: 22px; margin-top: 16px; }
-  .prochaine .k { color: var(--sauge); }
-  .prochaine h2 { color: #fff; font-size: 24px; margin: 4px 0 6px; }
-  .prochaine p { margin: 0 0 14px; color: #E3E8D6; }
-  .prochaine .bouton { background: var(--sauge); border-color: #fff; color: #fff; }
-  .essentiel { margin: 0 0 12px; padding-left: 20px; }
-  .essentiel li { margin-bottom: 4px; }
+  .essentiel { margin: 0 0 14px; padding-left: 20px; }
+  .essentiel li { margin-bottom: 6px; }
   .cap { font-weight: 400; color: var(--doux); }
-  .pied { margin-top: 28px; font-size: 13px; color: var(--doux); text-align: center; }
-  .imprimer-seul { display: none; }
-  @media (max-width: 520px) { .ligne-2, .ligne-3 { grid-template-columns: 1fr; } .carte { padding: 18px; } }
+  .pied { margin-top: 32px; font-size: 14px; color: var(--doux); text-align: center; }
+  .etat { max-width: 520px; margin: 0 auto; text-align: center; padding: 120px 20px; color: var(--doux); }
+  .barre { display: none; }
+  @media (max-width: 640px) {
+    .prochaine, .carte { padding: 22px 20px; }
+    details.dossier { padding: 18px 20px; }
+    .ligne-2 { grid-template-columns: 1fr; }
+    .ligne-3 { gap: 0 10px; }
+    .ligne-3 label { font-size: 14px; }
+    .marque { margin-bottom: 32px; }
+    .etapes { font-size: 13px; }
+    .prochaine .bouton { display: none; }
+    .barre { display: block; position: fixed; inset: auto 0 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--fond); border-top: 1px solid var(--ligne); transition: transform .2s; z-index: 5; }
+    .barre .bouton { display: block; text-align: center; }
+    .barre.cachee { transform: translateY(110%); visibility: hidden; }
+    body.avec-barre .wrap { padding-bottom: 120px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .barre { transition: none; } }
   @media print {
     body { background: #fff; font-size: 12px; }
-    .wrap { padding: 0; max-width: none; }
-    .carte { border: none; padding: 0; margin-top: 14px; break-inside: avoid; }
-    .ecran-seul, .etapes, button, .bouton, form, #carte-repartition, #carte-infos { display: none !important; }
-    details { border: none; padding: 4px 0; }
-    details > *:not(summary) { display: block; }
-    .imprimer-seul { display: block; }
+    .entete, .entete.photo { background: none; } .entete > div, .entete.photo > div { padding: 0; max-width: none; }
+    .entete h1, .entete p, .marque { color: #000; } .marque { margin-bottom: 8px; } h1 { font-size: 22px; } h2 { font-size: 16px; }
+    .wrap { padding: 0; margin: 0; max-width: none; }
+    .carte, details.dossier { border: none; padding: 0; margin-top: 14px; } details.dossier > summary { display: none; }
+    .ecran-seul, .barre, button, .bouton, form, #carte-repartition, #carte-infos { display: none !important; }
+    details { border: none; padding: 4px 0; break-inside: avoid; } table { font-size: 12px; }
+    details p, .s, .iban { font-size: 11px; }
   }
 </style>
 </head>
 <body>
-<main class="wrap" id="app" aria-live="polite">
+<main id="app">
   <div class="etat">Chargement de votre séjour…</div>
 </main>
 
+<script src="assets/config-client.js"></script>
 <script>
 'use strict';
+const CONFIG = window.SESQUIER_CLIENT || {};
 // ── Accès : lien privé mon-sejour?c=<clé de 24 caractères> (?demo=1 : données fictives, rien n'est envoyé)
 const API_BASE = (location.hostname === 'localhost' ? 'http://localhost:8788'
   : (location.hostname.startsWith('v2.') || location.hostname.endsWith('.pages.dev'))
@@ -109,7 +152,7 @@ const API_BASE = (location.hostname === 'localhost' ? 'http://localhost:8788'
 const params = new URLSearchParams(location.search);
 const CLE  = params.get('c') || '';
 const DEMO = params.get('demo') === '1';
-const VERSION_CG = 'CG-2026-11';
+const VERSION_CG = 'CG-2026-12'; // solde à 30 jours pour tous ; les documents signés en CG-2026-11 gardent leur ancien solde
 
 const EMETTEURS = {
   ozza:   { nom: 'OZZA SASU', siret: '903 246 478 00015', banque: 'BNP Paribas', iban: 'FR76 3000 4006 4000 0107 8926 886', bic: 'BNPAFRPPXXX',
@@ -118,22 +161,22 @@ const EMETTEURS = {
             contacts: [['Domaine Sesquier', '06 83 96 80 56']], email: 'smali@domainesesquier.com' },
 };
 const ADRESSE = '4 plan du Sesquier, 34140 Mèze';
-const GITES = ['Acacia', 'Hibiscus', 'Pivoine', 'Belle de nuit', 'Iris', 'Rose', 'Figuier', 'Jasmin', 'Clos Josette', 'Sous les toits'];
 const CAPACITE = { 'Acacia': 'jusqu’à 6 personnes', 'Hibiscus': 'jusqu’à 8 personnes', 'Pivoine': 'jusqu’à 4 personnes',
-  'Belle de nuit': 'jusqu’à 6 personnes', 'Iris': 'jusqu’à 4 personnes', 'Rose': 'jusqu’à 4 personnes', 'Figuier': 'jusqu’à 2 personnes',
-  'Jasmin': 'jusqu’à 4 personnes', 'Clos Josette': 'jusqu’à 2 personnes', 'Sous les toits': 'la maison, 4 chambres' };
+  'Belle de nuit': 'jusqu’à 6 personnes', 'Iris': 'jusqu’à 6 personnes', 'Rose': 'jusqu’à 4 personnes', 'Figuier': 'jusqu’à 2 personnes',
+  'Jasmin': 'jusqu’à 4 personnes' };
+// Documents signés avant décembre 2026 : ces deux logements ne sont plus proposés mais peuvent y figurer
+const CAPACITE_ANCIENNE = { 'Clos Josette': 'jusqu’à 2 personnes', 'Sous les toits': 'la maison, 4 chambres' };
 
-// « Prochaine étape » : une seule chose à faire, selon l'avancement (signature → acompte → infos → arrivée)
-function blocProchaineEtape(s, doc, gites) {
-  const sig = s.espace?.signature, m = montants(s);
-  const fini = s.depart && dt(s.depart) < new Date(new Date().toDateString());
-  let k = 'Prochaine étape', titre, texte, lien, bouton;
-  if (fini) { k = 'Merci'; titre = 'Merci pour votre venue au domaine'; texte = 'Nous espérons vous revoir bientôt. Votre ' + doc + ' signé reste disponible sur cette page.'; }
-  else if (!sig) { titre = `Signer le ${doc}`; texte = `Relisez le récapitulatif ci-dessous, puis signez en bas de page : cela prend deux minutes. Vos dates sont bloquées dès la signature.`; lien = '#carte-signature'; bouton = 'Aller à la signature'; }
-  else if (!s.acompte_paye) { titre = `Virer l’acompte de ${eur(m.acompte)}`; texte = `Merci, le ${doc} est signé. Votre séjour est définitivement confirmé dès réception de l’acompte.`; lien = '#t-paiements'; bouton = 'Voir l’IBAN'; }
-  else if (!s.espace?.maj_client) { titre = gites.length ? 'Nous dire qui dort où' : 'Préparer votre arrivée'; texte = 'Tout est en ordre, merci ! Il nous manque juste quelques informations pour bien vous accueillir.'; lien = gites.length ? '#carte-repartition' : '#carte-infos'; bouton = 'Compléter'; }
-  else { k = 'Tout est prêt'; titre = `À bientôt, le ${dCourt(s.arrivee)} !`; texte = 'Tout est en ordre de votre côté. Vous pouvez encore modifier vos informations ci-dessous jusqu’à votre arrivée.'; }
-  return `<section class="prochaine ecran-seul" aria-labelledby="t-prochaine"><div class="k">${k}</div><h2 id="t-prochaine">${titre}</h2><p>${texte}</p>${lien ? `<a class="bouton" href="${lien}">${bouton}</a>` : ''}</section>`;
+const ancienSolde = s => s.espace?.signature?.version === 'CG-2026-11';
+const estJournee = s => !!s.arrivee && segmentOf(s) === 'seminaire' && s.arrivee === s.depart;
+// Date limite du solde, en toutes lettres ; déjà passée quand la réservation se fait à moins de 30 jours
+function dateSolde(s) {
+  if (!s.arrivee) return 'au plus tard 30 jours avant l’arrivée';
+  const seg = segmentOf(s);
+  if (ancienSolde(s) && seg !== 'mariage') return seg === 'seminaire' ? `au plus tard le ${avant(s.arrivee, 7)}` : 'au plus tard le jour de l’arrivée';
+  const limite = dt(s.arrivee); limite.setDate(limite.getDate() - 30);
+  const ref = s.espace?.signature?.le ? new Date(s.espace.signature.le) : new Date();
+  return limite < ref ? 'à la signature (arrivée dans moins de 30 jours)' : `au plus tard le ${avant(s.arrivee, 30)}`;
 }
 
 // L'essentiel des conditions, lisible sans rien déplier
@@ -141,11 +184,12 @@ function blocEssentiel(s) {
   const seg = segmentOf(s);
   const items = seg === 'seminaire' ? [
     `Effectif définitif à confirmer au plus tard le ${avant(s.arrivee, 30)}`,
-    `Acompte de 30 % à la signature, solde sur facture au plus tard le ${avant(s.arrivee, 7)}`,
+    `Acompte de 30 % à la signature, solde sur facture, ${dateSolde(s)}`,
     'Annulation : acompte conservé, puis 50 % à J-29, 75 % à J-14 et 100 % à 7 jours ou moins',
-    'Chambres dès 15 h le jour d’arrivée, libérées à 11 h le jour du départ',
+    ...(estJournee(s) ? [] : ['Chambres dès 15 h le jour d’arrivée, libérées à 11 h le jour du départ']),
   ] : [
     'Arrivée dès 15 h, départ avant 11 h',
+    `Solde ${dateSolde(s)}`,
     `Dépôt de garantie de ${eur(seg === 'mariage' ? 2000 : 1000)}, non encaissé, rendu après l’état des lieux`,
     'Annulation plus de 15 jours avant : seul l’acompte est conservé ; ensuite, le total est dû',
     'Pas de musique dehors après 22 h, gîtes non-fumeurs',
@@ -181,6 +225,9 @@ async function api(chemin, corps) {
   return data;
 }
 
+// Libellés du devis : balises retirées, pas de tiret long
+const libelle = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<br\s*\/?>/gi, ' '), 'text/html'); return d.body.textContent.replace(/\s*—\s*/g, ', ').trim(); };
+
 // ── Prix : lignes du devis (catégories, lignes, options non comprises) ──
 function blocPrix(s) {
   const f = s.dossier?.financials || {};
@@ -194,11 +241,11 @@ function blocPrix(s) {
   // Titre de catégorie affiché seulement si une ligne comprise le suit (les options partent dans leur propre tableau)
   let html = '', options = '', cat = '';
   lignes.forEach(l => {
-    if (l.type === 'category') cat = `<tr class="cat"><td colspan="2">${esc(l.title || l.label)}</td></tr>`;
+    if (l.type === 'category') cat = `<tr class="cat"><td colspan="2">${esc(libelle(l.title || l.label))}</td></tr>`;
     if (l.type !== 'pricing') return;
     const p = prixLigne(l);
     if (!p.q && !l.option) return;
-    const row = `<tr><td>${esc(l.label)}${p.q > 1 ? ` <span class="qte">${p.q} × ${eur(p.pu)}</span>` : ''}</td><td class="n">${eur(p.total)}</td></tr>`;
+    const row = `<tr><td>${esc(libelle(l.label))}${p.q > 1 ? ` <span class="qte">${p.q} × ${eur(p.pu)}</span>` : ''}</td><td class="n">${eur(p.total)}</td></tr>`;
     if (l.option) options += row; else { html += cat + row; cat = ''; }
   });
   const totalTTC = Number(f.totalTTC) || 0;
@@ -225,14 +272,14 @@ function blocPaiements(s, em) {
   if (seg === 'mariage' && m.total) {
     const deuxieme = Math.round(m.total * 40) / 100;
     lignes += `<tr><td>Deuxième versement, au plus tard le ${avant(s.arrivee, 180)}</td><td class="n">${eur(deuxieme)}</td></tr>
-               <tr><td>Solde, au plus tard le ${avant(s.arrivee, 30)}</td><td class="n">${eur(m.solde - deuxieme)}</td></tr>`;
+               <tr><td>Solde, ${dateSolde(s)}</td><td class="n">${eur(m.solde - deuxieme)}</td></tr>`;
   } else {
-    lignes += `<tr><td>Solde, ${seg === 'seminaire' ? `sur facture, au plus tard le ${avant(s.arrivee, 7)}` : 'au plus tard le jour de l’arrivée'}</td><td class="n">${eur(m.solde)}</td></tr>`;
+    lignes += `<tr><td>Solde, ${seg === 'seminaire' ? 'sur facture, ' : ''}${dateSolde(s)}</td><td class="n">${eur(m.solde)}</td></tr>`;
   }
-  lignes += `<tr><td>Dépôt de garantie, non encaissé, rendu après l’état des lieux</td><td class="n">${eur(seg === 'mariage' ? 2000 : 1000)}</td></tr>`;
+  if (!estJournee(s)) lignes += `<tr><td>Dépôt de garantie, non encaissé, rendu après l’état des lieux</td><td class="n">${eur(seg === 'mariage' ? 2000 : 1000)}</td></tr>`;
   return `<table>${lignes}</table>
-    <div class="iban">Par virement à <strong>${em.nom}</strong> — ${em.banque}<br>IBAN <strong>${em.iban}</strong> — BIC ${em.bic}<br>
-    Merci d’indiquer « ${esc(s.nom_client)} » en référence. Un reçu vous est envoyé pour chaque versement.</div>`;
+    <div class="iban">Par virement à <strong>${em.nom}</strong> (${em.banque})<br>IBAN <strong>${em.iban}</strong><br>BIC ${em.bic}<br>
+    Merci d’indiquer « ${esc(s.nom_client)} » en référence. Un reçu vous est envoyé pour chaque versement.<br><button type="button" id="copier-iban" class="ecran-seul">Copier l’IBAN</button></div>`;
 }
 
 // ── Conditions : location de gîtes (groupes, mariages) ou devis séminaire ──
@@ -242,14 +289,14 @@ function blocConditions(s) {
   if (seg === 'seminaire') return [
     art('Validité et réservation', 'Le devis est valable 15 jours. La réservation est ferme à la signature et au versement de l’acompte de 30 %.'),
     art('Effectif', `L’effectif du devis est le minimum facturable. L’effectif définitif est à confirmer par écrit au plus tard le ${avant(s.arrivee, 30)} ; une réduction notifiée avant cette date ajuste l’hébergement et la restauration. Les prestations forfaitaires (accès au domaine, coordination, animations, transport) restent dues.`),
-    art('Règlement', `Acompte de 30 % à la signature. Solde sur facture, au plus tard le ${avant(s.arrivee, 7)}. Consommations sur place facturées après le séjour. Pénalités de retard : taux directeur de la BCE majoré de 10 points, plus une indemnité forfaitaire de 40 € pour frais de recouvrement.`),
+    art('Règlement', `Acompte de 30 % à la signature. Solde sur facture, ${dateSolde(s)}. Consommations sur place facturées après le séjour. Pénalités de retard : taux directeur de la BCE majoré de 10 points, plus une indemnité forfaitaire de 40 € pour frais de recouvrement.`),
     art('Annulation', 'Plus de 30 jours avant l’arrivée : l’acompte est conservé. De J-29 à J-15 : 50 % du total. De J-14 à J-8 : 75 %. À 7 jours ou moins : 100 %.'),
-    art('Horaires et caution', 'Chambres disponibles à partir de 15 h le jour d’arrivée et libérées à 11 h le jour du départ, avec de la souplesse selon le déroulé. Caution de 1 000 € demandée à l’arrivée, rendue après l’état des lieux.'),
+    estJournee(s) ? '' : art('Horaires et caution', 'Chambres disponibles à partir de 15 h le jour d’arrivée et libérées à 11 h le jour du départ, avec de la souplesse selon le déroulé. Caution de 1 000 € demandée à l’arrivée, rendue après l’état des lieux.'),
   ].join('');
   return [
     art('Nature de la location', 'Location saisonnière de logements meublés pour la durée indiquée, non renouvelable, régie par ce contrat et, à défaut, par le Code civil. Le contrat est personnel : sous-location et cession interdites. Le nombre de personnes ne doit pas dépasser celui convenu.'),
     art('Arrivée, départ et état des lieux', 'Arrivée à partir de 15 h, départ avant 11 h. Les clés sont remises en mains propres après paiement du solde et remise du dépôt de garantie. Un état des lieux est fait à l’arrivée et au départ ; vous avez 24 h pour nous signaler toute anomalie à l’arrivée.'),
-    art('Paiement et dépôt de garantie', 'La réservation est ferme à la signature et à réception de l’acompte ; sans acompte sous 7 jours, les dates peuvent être proposées à d’autres clients. Le dépôt de garantie couvre dégradations, pertes de clés ou d’objets et ménage supplémentaire si les lieux sont laissés très sales. Il n’est pas encaissé et il est rendu au plus tard 7 jours après le départ, déduction faite des sommes justifiées.'),
+    art('Paiement et dépôt de garantie', (ancienSolde(s) ? '' : `Solde ${dateSolde(s)}. `) + 'La réservation est ferme à la signature et à réception de l’acompte ; sans acompte sous 7 jours, les dates peuvent être proposées à d’autres clients. Le dépôt de garantie couvre dégradations, pertes de clés ou d’objets et ménage supplémentaire si les lieux sont laissés très sales. Il n’est pas encaissé et il est rendu au plus tard 7 jours après le départ, déduction faite des sommes justifiées.'),
     art('Annulation', 'Plus de 15 jours avant l’arrivée : l’acompte reste acquis, rien d’autre n’est dû. À 15 jours ou moins : le prix total est dû. En cas de force majeure (mesure sanitaire ou administrative, ou état de santé du locataire ou d’un proche, avec certificat médical), le loueur peut renoncer à tout ou partie du montant. Un séjour écourté n’ouvre pas droit à remboursement.'),
     art('Assurance et responsabilité', 'Vous êtes responsable des dommages causés pendant le séjour et devez être couvert en responsabilité civile (souvent l’option « villégiature » de l’assurance habitation). Une assurance annulation est conseillée. En cas de manquement grave (sécurité, nombre de personnes, nuisances répétées), le loueur peut mettre fin au séjour après un avertissement resté sans effet 48 h.'),
     art('Règles de vie au domaine', 'Pas de musique ni de bruit amplifié dehors après 22 h ; dans la salle, volume raisonnable (100 dB(A) en moyenne sur 15 minutes au maximum, 94 dB(A) avec des enfants de moins de 6 ans). Zone à risque d’incendie : gîtes non-fumeurs, cendriers dehors, barbecue sous surveillance. Piscine non surveillée : enfants toujours accompagnés d’un adulte, alarme branchée. Fosse septique : uniquement du papier toilette. Aire de jeux et animaux sous la responsabilité des parents.'),
@@ -257,146 +304,219 @@ function blocConditions(s) {
   ].join('');
 }
 
+// ── Étape du dossier : elle décide de tout ce que la page montre ──
+const devisPret = s => s.devis_pret ?? (String(s.statut || '').toLowerCase() !== 'à traiter' && Number(s.dossier?.financials?.totalTTC) > 0);
+function etapeDe(s) {
+  const statut = String(s.statut || '').trim().toLowerCase(), sig = s.espace?.signature;
+  if (statut === 'annulé') return 'annule';
+  const fin = s.depart || s.arrivee;
+  const passe = fin && dt(fin) < new Date(new Date().toDateString());
+  if (statut === 'effectué' || (passe && (sig || s.acompte_paye))) return 'fini';
+  if (passe) return 'passe';
+  if (sig) return s.acompte_paye ? 'prepa' : 'signe';
+  return devisPret(s) ? 'devis' : 'demande';
+}
+const visite = () => /^https:\/\//.test(CONFIG.lienVisite || '') ? CONFIG.lienVisite : '';
+const nomPropre = n => { const t = String(n || '').trim(); return t && t === t.toLowerCase() ? t.replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : t; };
+const contact = `<a href="mailto:contact@domainesesquier.com">contact@domainesesquier.com</a> ou <a href="tel:+33683968056" style="white-space:nowrap">06 83 96 80 56</a>`;
+
+// Une seule chose à faire par étape : [titre, texte, lien, bouton]
+function prochaine(s, c) {
+  const infosFaites = !!s.espace?.maj_client;
+  switch (c.etape) {
+    case 'demande': return ['Votre demande est bien arrivée', `Nous étudions votre projet et vous envoyons votre devis détaillé sous 24 h, par e-mail. Il apparaîtra aussi ici.`, visite(), 'Réserver une visite'];
+    case 'devis': return [`Votre ${c.doc} est prêt`, `Prenez le temps de le relire. S’il vous convient, signez-le en ligne en deux minutes : vos dates sont bloquées dès la signature.`, '#carte-signature', `Signer le ${c.doc}`];
+    case 'signe': return [`Il reste l’acompte de ${eur(montants(s).acompte)}`, `Merci, votre ${c.doc} est signé. Votre séjour est définitivement confirmé dès réception de l’acompte.`, '#carte-paiements', 'Voir l’IBAN'];
+    case 'prepa': return infosFaites
+      ? [`À bientôt, le ${dCourt(s.arrivee)} !`, 'Tout est en ordre de votre côté. Vous pouvez encore modifier vos informations jusqu’à votre arrivée.', '', '']
+      : ['Préparons votre arrivée', 'Votre acompte est bien reçu, merci ! Il nous manque quelques informations pour bien vous accueillir.', c.gites.length ? '#carte-repartition' : '#carte-infos', 'Compléter mes informations'];
+    case 'fini': return ['Merci pour votre venue', 'Ce fut un plaisir de vous recevoir. Nous espérons vous revoir bientôt au domaine.', '', ''];
+    case 'annule': return ['Cette réservation est annulée', `Un nouveau projet, ou une erreur de notre part ? Écrivez-nous : ${contact}`, '', ''];
+    default: return ['Ces dates sont passées', `Pour imaginer de nouvelles dates avec nous : ${contact}`, '', ''];
+  }
+}
+
+function blocEtapes(s, etape) {
+  const rang = { demande: 0, devis: 1, signe: 2, prepa: 3 }[etape];
+  if (rang === undefined) return '';
+  const Doc = segmentOf(s) === 'seminaire' ? 'Devis' : 'Contrat';
+  return `<ol class="etapes" aria-label="Où en est votre réservation">${['Demande reçue', `${Doc} à signer`, 'Acompte', 'Préparation'].map((t, i) => {
+    const fait = i < rang || (i === 0);
+    const nom = i === 1 && rang > 1 ? `${Doc} signé` : i === 2 && rang > 2 ? 'Acompte reçu' : i === 0 && rang === 0 ? 'Demande reçue' : t;
+    const courant = rang === 0 ? i === 1 : i === rang;
+    return `<li class="${fait ? 'fait' : ''}"${courant ? ' aria-current="step"' : ''}>${rang === 0 && i === 1 ? 'Devis en préparation' : nom}</li>`;
+  }).join('')}</ol>`;
+}
+
+function carteSejour(s, c) {
+  const bloc = (k, v, d) => `<div><div class="k">${k}</div><div class="v">${v}</div>${d ? `<div class="s">${d}</div>` : ''}</div>`;
+  const heures = c.etape !== 'demande'; // horaires contractuels : seulement avec le devis
+  const type = { seminaire: c.journee ? 'Journée d’étude' : 'Séminaire', groupe: 'Séjour de groupe', mariage: 'Mariage' }[c.seg];
+  return `<section class="carte" aria-labelledby="t-sejour">
+    <h2 id="t-sejour">${c.etape === 'demande' ? 'Ce que nous avons noté' : c.journee ? 'Votre journée' : 'Votre séjour'}</h2>
+    <div class="grille">
+      ${c.etape === 'demande' ? bloc('Projet', type) : ''}
+      ${c.journee ? bloc('Date', dCourt(s.arrivee))
+        : bloc('Arrivée', s.arrivee ? dCourt(s.arrivee) : 'À préciser', heures ? 'à partir de 15 h' : '')
+        + bloc('Départ', s.depart ? dCourt(s.depart) : 'À préciser', (heures ? 'avant 11 h' : '') + (c.nuits ? `${heures ? ', ' : ''}${c.nuits} nuit${c.nuits > 1 ? 's' : ''}` : ''))}
+      ${bloc('Personnes', s.personnes || 'À préciser', heures && s.personnes ? 'au maximum' : '')}
+    </div>
+    ${c.etape === 'demande' ? `<p class="s" style="margin:18px 0 0">Un détail a changé ? Écrivez-nous : ${contact}</p>` : ''}
+    ${c.gites.length ? `<h3>${c.gites.length > 1 ? `Vos ${c.gites.length} gîtes` : 'Votre gîte'}</h3><ul class="gites">${c.gites.map(g => `<li>${esc(g)} <span class="cap">${CAPACITE[g] || CAPACITE_ANCIENNE[g] || ''}</span></li>`).join('')}</ul>` : ''}
+    ${c.salles.length ? `<h3>${c.salles.length > 1 ? 'Vos salles' : 'Votre salle'}</h3><p style="margin:0">${c.salles.map(esc).join(', ')}</p>` : ''}
+  </section>`;
+}
+
+const carteSuite = () => `<section class="carte" aria-labelledby="t-suite"><h2 id="t-suite">Et maintenant ?</h2>
+  <ol class="suite">
+    <li>Nous vérifions vos dates et préparons votre devis.</li>
+    <li>Vous le recevez par e-mail sous 24 h, et vous le retrouvez sur cette page.</li>
+    <li>S’il vous plaît, vous le signez en ligne. Rien ne vous engage avant.</li>
+  </ol><p class="s" style="margin:14px 0 0">Gardez ce lien : il vous servira jusqu’à votre arrivée.</p></section>`;
+
+const cartePrix = s => `<section class="carte" aria-labelledby="t-prix"><h2 id="t-prix">Le prix</h2>${blocPrix(s)}</section>`;
+const carteVisite = () => visite() ? `<section class="carte verte ecran-seul" aria-labelledby="t-visite"><h2 id="t-visite">Envie de voir le lieu ?</h2>
+  <p>Choisissez le créneau qui vous convient, nous vous ferons visiter le domaine.</p><a class="bouton" href="${esc(visite())}" target="_blank" rel="noopener">Réserver une visite</a></section>` : '';
+const cartePaiements = (s, c) => `<section class="carte cible" id="carte-paiements" aria-labelledby="t-paiements"><h2 id="t-paiements">Les paiements</h2>${blocPaiements(s, c.em)}</section>`;
+const carteConditions = (s, c) => `<section class="carte" aria-labelledby="t-conditions">
+  <h2 id="t-conditions">${c.doc === 'devis' ? 'Conditions du devis' : 'Conditions de location'}</h2>
+  ${blocEssentiel(s)}<p class="s ecran-seul">Le détail, point par point :</p>${blocConditions(s)}</section>`;
+
+function carteSignature(s, c) {
+  const sig = s.espace?.signature;
+  return `<section class="carte cible" id="carte-signature" aria-labelledby="t-signature">
+    <h2 id="t-signature">${sig ? 'Signature' : `Signer le ${c.doc}`}</h2>
+    ${sig ? `<div class="signe">
+        ${sig.image ? `<img src="${esc(sig.image)}" alt="Signature de ${esc(sig.nom)}">` : ''}
+        <div><span class="tag ok">Signé</span><br>par <strong>${esc(sig.nom)}</strong><br>le ${new Date(sig.le).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</div>
+      </div>
+      <p class="s">Empreinte du document : ${esc(String(sig.empreinte || '').slice(0, 16))}… (conditions ${esc(sig.version || '')})</p>
+      <div class="actions"><button type="button" onclick="window.print()">Imprimer ou enregistrer en PDF</button></div>`
+    : `<form id="form-signature" novalidate>
+        <label class="case"><input type="checkbox" id="sig-accepte" required>
+          <span>J’ai lu le récapitulatif, le prix, les paiements et les conditions ci-dessus, et je les accepte.</span></label>
+        <label for="sig-nom">Votre nom et prénom</label>
+        <input type="text" id="sig-nom" autocomplete="name" required value="${esc([s.prenom, s.nom].filter(Boolean).join(' '))}">
+        <label for="sig-pad" id="sig-pad-label">Votre signature</label>
+        <div class="pad"><canvas id="sig-pad" tabindex="0" aria-labelledby="sig-pad-label" aria-describedby="sig-pad-aide"></canvas>
+          <div class="aide-pad" id="sig-pad-aide">Signez ici avec le doigt ou la souris</div></div>
+        <div class="actions"><button type="submit" class="plein" id="sig-envoyer">Signer le ${c.doc}</button>
+          <button type="button" class="lien" id="sig-effacer">Effacer la signature</button></div>
+        <div class="message" id="sig-message" role="status"></div>
+        <p class="s">Signature électronique : nous enregistrons votre nom, la date, l’heure et l’adresse de connexion avec le document signé.</p>
+      </form>`}
+  </section>`;
+}
+
+const carteRepartition = (s, c) => !c.gites.length ? '' : `<section class="carte cible" id="carte-repartition" aria-labelledby="t-repartition">
+  <h2 id="t-repartition">Qui dort où ?</h2>
+  <p class="s">Indiquez les prénoms par gîte : nous préparons les lits en conséquence. Vous pouvez revenir modifier jusqu’à l’arrivée.</p>
+  ${/^https:\/\//.test(s.rooming || '') ? `<p><a class="bouton" href="${esc(s.rooming)}" target="_blank" rel="noopener">Remplir la fiche des chambres</a></p>` : ''}
+  <form id="form-repartition">
+    ${c.gites.map((g, i) => `<label for="rep-${i}">${esc(g)} <span class="cap">${CAPACITE[g] || CAPACITE_ANCIENNE[g] || ''}</span></label>
+      <textarea id="rep-${i}" data-gite="${esc(g)}" rows="2" placeholder="Prénoms des personnes">${esc(s.espace?.repartition?.[g] || '')}</textarea>`).join('')}
+    <div class="actions"><button type="submit" class="plein">Enregistrer la répartition</button></div>
+    <div class="message" role="status"></div>
+  </form></section>`;
+
+function carteInfos(s) {
+  const i = s.espace?.infos || {};
+  return `<section class="carte cible" id="carte-infos" aria-labelledby="t-infos">
+    <h2 id="t-infos">Pour bien vous accueillir</h2>
+    <p class="s">Tout est facultatif, et modifiable jusqu’à votre arrivée.</p>
+    <form id="form-infos">
+      <div class="ligne-2">
+        <div><label for="inf-heure">Heure d’arrivée prévue</label><input type="time" id="inf-heure" value="${esc(i.heure_arrivee || '')}"></div>
+        <div><label for="inf-tel">Téléphone le jour J</label><input type="tel" id="inf-tel" autocomplete="tel" value="${esc(i.telephone_jour_j || '')}"></div>
+      </div>
+      <div class="ligne-3">
+        <div><label for="inf-adultes">Adultes</label><input type="number" min="0" max="500" id="inf-adultes" value="${esc(i.adultes ?? '')}"></div>
+        <div><label for="inf-enfants">Enfants</label><input type="number" min="0" max="200" id="inf-enfants" value="${esc(i.enfants ?? '')}"></div>
+        <div><label for="inf-bebes">Bébés</label><input type="number" min="0" max="50" id="inf-bebes" value="${esc(i.bebes ?? '')}"></div>
+      </div>
+      <label for="inf-regime">Allergies, régimes alimentaires (et nombre de personnes)</label>
+      <textarea id="inf-regime" rows="2">${esc(i.regime || '')}</textarea>
+      <label for="inf-message">Autre chose à nous dire ?</label>
+      <textarea id="inf-message" rows="3">${esc(i.message || '')}</textarea>
+      <div class="actions"><button type="submit" class="plein">Enregistrer</button></div>
+      <div class="message" role="status"></div>
+    </form></section>`;
+}
+
+const cartePratique = (s, c) => `<section class="carte" aria-labelledby="t-pratique"><h2 id="t-pratique">Infos pratiques</h2>
+  <ul class="essentiel">
+    <li>Parking sur place, eau, chauffage et internet compris</li>
+    ${c.journee ? '' : '<li>Serviettes de piscine non fournies : pensez à les apporter</li>'}
+    <li>Le domaine est sur fosse septique : rien d’autre que du papier dans les toilettes</li>
+    <li>Zone à risque d’incendie : on fume dehors, avec un cendrier</li>
+  </ul>
+  <p>${ADRESSE}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Domaine Sesquier ' + ADRESSE)}" target="_blank" rel="noopener">Ouvrir l’itinéraire</a></p>
+  <p style="margin:0">${c.em.contacts.map(([n, t]) => `${n} : <a href="tel:${t.replace(/\s/g, '')}">${t}</a>`).join('<br>')}<br><a href="mailto:${c.em.email}">${c.em.email}</a></p></section>`;
+
 // ── Rendu ──
 function rendre() {
-  const s = S, seg = segmentOf(s);
-  const em = EMETTEURS[s.dossier?.companyProfile] || EMETTEURS[seg === 'seminaire' ? 'foudre' : 'ozza'];
-  const sig = s.espace?.signature;
+  const s = S, seg = segmentOf(s), etape = etapeDe(s);
   const nuits = s.arrivee && s.depart ? Math.round((dt(s.depart) - dt(s.arrivee)) / 86400000) : 0;
-  const gites = (s.logements || []).filter(l => GITES.includes(l));
-  const salles = (s.logements || []).filter(l => !GITES.includes(l));
-  const doc = seg === 'seminaire' ? 'devis' : 'contrat';
-  const etapes = [
-    [`${doc === 'devis' ? 'Devis' : 'Contrat'} signé`, !!sig],
-    ['Acompte reçu', !!s.acompte_paye],
-    ['Infos du séjour', !!(s.espace?.maj_client)],
-  ];
+  const logements = devisPret(s) || s.espace?.signature ? (s.logements || []) : [];
+  const journee = estJournee(s);
+  const c = {
+    etape, seg, nuits, journee, doc: seg === 'seminaire' ? 'devis' : 'contrat',
+    em: EMETTEURS[s.dossier?.companyProfile] || EMETTEURS[seg === 'seminaire' ? 'foudre' : 'ozza'],
+    gites: journee ? [] : logements.filter(l => l in CAPACITE || (l in CAPACITE_ANCIENNE && s.espace?.signature)),
+    salles: logements.filter(l => !(l in CAPACITE) && !(l in CAPACITE_ANCIENNE)),
+  };
+  const [titre, texte, lien, bouton] = prochaine(s, c);
+  const externe = /^https/.test(lien) ? ' target="_blank" rel="noopener"' : '';
+  const prenom = nomPropre(s.prenom);
+  const mot = s.dossier?.motAccueil && ['devis', 'signe'].includes(etape) ? `<section class="carte"><p style="margin:0;white-space:pre-line">${esc(s.dossier.motAccueil)}</p></section>` : '';
+  const contrat = (devisPret(s) || s.espace?.signature) && s.dossier;
+  const replie = contrat && s.espace?.signature ? avecPaiements => `<details class="dossier"><summary>Votre ${c.doc} signé</summary>
+    ${carteSejour(s, c)}${cartePrix(s)}${avecPaiements ? cartePaiements(s, c) : ''}${carteConditions(s, c)}${carteSignature(s, c)}</details>` : () => '';
+  const corps = {
+    demande: () => carteSejour(s, c) + carteSuite(),
+    devis: () => mot + carteSejour(s, c) + cartePrix(s) + carteVisite() + cartePaiements(s, c) + carteConditions(s, c) + carteSignature(s, c) + cartePratique(s, c),
+    signe: () => cartePaiements(s, c) + replie(false) + cartePratique(s, c),
+    prepa: () => carteRepartition(s, c) + carteInfos(s) + cartePratique(s, c) + replie(true),
+    fini: () => replie(true), annule: () => replie(true), passe: () => '',
+  }[etape]();
 
+  const dates = !s.arrivee ? 'Votre projet au Domaine Sesquier'
+    : journee ? `Votre journée du ${dLong(s.arrivee)}`
+    : `${{ mariage: 'Votre mariage', seminaire: 'Votre séminaire', groupe: 'Votre séjour' }[seg]}${s.depart ? `, du ${dCourt(s.arrivee)} au ${dCourt(s.depart)} ${dt(s.depart).getFullYear()}` : ` du ${dLong(s.arrivee)}`}`;
+  const photo = /^[\w./:-]+$/.test(CONFIG.photo || '') ? CONFIG.photo : '';
   $('#app').innerHTML = `
-    <div class="marque">Domaine Sesquier</div>
-    <h1>${s.prenom ? `Bonjour ${esc(s.prenom)}` : esc(s.nom_client)}</h1>
-    <p class="chapo">${s.arrivee ? `Votre séjour du ${dLong(s.arrivee)} au ${dLong(s.depart)}` : 'Votre séjour au Domaine Sesquier'}</p>
-    <ul class="etapes ecran-seul" aria-label="Où en est votre réservation">${etapes.map(([t, ok]) => `<li class="${ok ? 'fait' : ''}">${t}</li>`).join('')}</ul>
+    <header class="entete${photo ? ' photo' : ''}"${photo ? ` style="--photo:url('${photo}')"` : ''}><div>
+      <div class="marque">Domaine Sesquier</div>
+      <h1>${etape === 'demande' ? 'Merci' : 'Bonjour'} ${esc(prenom || nomPropre(s.nom_client))}</h1>
+      <p>${dates}</p></div></header>
+    <div class="wrap">
+      <section class="prochaine ecran-seul" aria-labelledby="t-prochaine"><h2 id="t-prochaine">${titre}</h2><p>${texte}</p>
+        ${lien ? `<a class="bouton plein" href="${esc(lien)}"${externe}>${bouton}</a>` : ''}
+        ${blocEtapes(s, etape)}</section>
+      ${corps}
+      <p class="pied">${contrat ? `${c.em.nom}, SIRET ${c.em.siret}<br>` : ''}${ADRESSE}<br>Ce lien est personnel : merci de ne pas le partager en dehors de votre groupe.</p>
+    </div>
+    ${lien ? `<div class="barre ecran-seul"><a class="bouton plein" href="${esc(lien)}"${externe}>${bouton}</a></div>` : ''}`;
 
-    ${blocProchaineEtape(s, doc, gites)}
-
-    ${s.dossier?.motAccueil ? `<section class="carte"><p style="margin:0;white-space:pre-line">${esc(s.dossier.motAccueil)}</p></section>` : ''}
-
-    <section class="carte" aria-labelledby="t-sejour">
-      <h2 id="t-sejour">Votre séjour</h2>
-      <div class="grille">
-        <div><div class="k">Arrivée</div><div class="v">${s.arrivee ? dCourt(s.arrivee) : '—'}</div><div class="s">à partir de 15 h</div></div>
-        <div><div class="k">Départ</div><div class="v">${s.depart ? dCourt(s.depart) : '—'}</div><div class="s">avant 11 h${nuits ? ` · ${nuits} nuit${nuits > 1 ? 's' : ''}` : ''}</div></div>
-        <div><div class="k">Personnes</div><div class="v">${s.personnes || '—'}</div><div class="s">au maximum</div></div>
-      </div>
-      ${gites.length ? `<h3>${gites.length} gîte${gites.length > 1 ? 's' : ''}</h3><p style="margin:0">${gites.map(g => `${esc(g)} <span class="cap">(${CAPACITE[g] || ''})</span>`).join(' · ')}</p>` : ''}
-      ${salles.length ? `<h3>Salles</h3><p style="margin:0">${salles.map(esc).join(' · ')}</p>` : ''}
-    </section>
-
-    <section class="carte" aria-labelledby="t-prix">
-      <h2 id="t-prix">Le prix</h2>
-      ${blocPrix(s)}
-    </section>
-
-    <section class="carte" aria-labelledby="t-paiements">
-      <h2 id="t-paiements">Les paiements</h2>
-      ${blocPaiements(s, em)}
-    </section>
-
-    <section class="carte" aria-labelledby="t-conditions">
-      <h2 id="t-conditions">${doc === 'devis' ? 'Conditions du devis' : 'Conditions de location'}</h2>
-      <h3 style="margin-top:0">L’essentiel</h3>
-      ${blocEssentiel(s)}
-      <p class="s ecran-seul">Le détail, point par point (touchez un titre pour l’ouvrir) :</p>
-      ${blocConditions(s)}
-    </section>
-
-    <section class="carte" id="carte-signature" aria-labelledby="t-signature">
-      <h2 id="t-signature">${sig ? 'Signature' : `Signer le ${doc}`}</h2>
-      ${sig ? `
-        <div class="signe">
-          ${sig.image ? `<img src="${esc(sig.image)}" alt="Signature de ${esc(sig.nom)}">` : ''}
-          <div><span class="tag ok">Signé</span><br>par <strong>${esc(sig.nom)}</strong><br>le ${new Date(sig.le).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</div>
-        </div>
-        <p class="s">Empreinte du document : ${esc(String(sig.empreinte || '').slice(0, 16))}… · conditions ${esc(sig.version || '')}</p>
-        <p class="s ecran-seul">Ce lien reste valable : vous retrouverez ici votre ${doc} signé à tout moment.</p>
-        <div class="actions ecran-seul"><button type="button" onclick="window.print()">Imprimer ou enregistrer en PDF</button></div>`
-      : `
-        <form id="form-signature" novalidate>
-          <label class="case"><input type="checkbox" id="sig-accepte" required>
-            <span>J’ai lu le récapitulatif, le prix, les paiements et les conditions ci-dessus, et je les accepte.</span></label>
-          <label for="sig-nom">Votre nom et prénom</label>
-          <input type="text" id="sig-nom" autocomplete="name" required value="${esc([s.prenom, s.nom].filter(Boolean).join(' '))}">
-          <label for="sig-pad" id="sig-pad-label">Votre signature</label>
-          <div class="pad">
-            <canvas id="sig-pad" tabindex="0" aria-labelledby="sig-pad-label" aria-describedby="sig-pad-aide"></canvas>
-            <div class="aide-pad" id="sig-pad-aide">Signez ici avec le doigt ou la souris</div>
-          </div>
-          <div class="actions">
-            <button type="submit" class="plein" id="sig-envoyer">Signer le ${doc}</button>
-            <button type="button" class="lien" id="sig-effacer">Effacer la signature</button>
-          </div>
-          <div class="message" id="sig-message" role="status"></div>
-          <p class="s">Signature électronique : nous enregistrons votre nom, la date, l’heure et l’adresse de connexion avec le document signé.</p>
-        </form>`}
-    </section>
-
-    ${gites.length ? `
-    <section class="carte" id="carte-repartition" aria-labelledby="t-repartition">
-      <h2 id="t-repartition">Qui dort où ?</h2>
-      <p class="s" style="margin-top:0">Indiquez les prénoms par gîte : nous préparons les lits en conséquence. Vous pouvez revenir modifier jusqu’à l’arrivée.</p>
-      ${s.rooming ? `<p><a class="bouton" href="${esc(s.rooming)}" target="_blank" rel="noopener">Remplir la fiche des chambres</a></p>` : ''}
-      <form id="form-repartition">
-        ${gites.map((g, i) => `<div class="gite"><label for="rep-${i}">${esc(g)} <span class="cap">· ${CAPACITE[g] || ''}</span></label>
-          <textarea id="rep-${i}" data-gite="${esc(g)}" rows="2" placeholder="Prénoms des personnes">${esc(s.espace?.repartition?.[g] || '')}</textarea></div>`).join('')}
-        <div class="actions"><button type="submit" class="plein">Enregistrer la répartition</button></div>
-        <div class="message" id="rep-message" role="status"></div>
-      </form>
-    </section>` : ''}
-
-    <section class="carte" id="carte-infos" aria-labelledby="t-infos">
-      <h2 id="t-infos">Pour bien vous accueillir</h2>
-      <p class="s" style="margin-top:0">Tout est facultatif, et vous pourrez revenir modifier ces informations jusqu’à votre arrivée.</p>
-      <form id="form-infos">
-        <div class="ligne-2">
-          <div><label for="inf-heure">Heure d’arrivée prévue</label><input type="time" id="inf-heure" value="${esc(s.espace?.infos?.heure_arrivee || '')}"></div>
-          <div><label for="inf-tel">Téléphone le jour J</label><input type="tel" id="inf-tel" autocomplete="tel" value="${esc(s.espace?.infos?.telephone_jour_j || '')}"></div>
-        </div>
-        <div class="ligne-3">
-          <div><label for="inf-adultes">Adultes</label><input type="number" min="0" max="500" id="inf-adultes" value="${esc(s.espace?.infos?.adultes ?? '')}"></div>
-          <div><label for="inf-enfants">Enfants</label><input type="number" min="0" max="200" id="inf-enfants" value="${esc(s.espace?.infos?.enfants ?? '')}"></div>
-          <div><label for="inf-bebes">Bébés (lit parapluie)</label><input type="number" min="0" max="50" id="inf-bebes" value="${esc(s.espace?.infos?.bebes ?? '')}"></div>
-        </div>
-        <label for="inf-regime">Allergies, régimes alimentaires</label>
-        <textarea id="inf-regime" rows="2">${esc(s.espace?.infos?.regime || '')}</textarea>
-        <label for="inf-message">Autre chose à nous dire ?</label>
-        <textarea id="inf-message" rows="3">${esc(s.espace?.infos?.message || '')}</textarea>
-        <div class="actions"><button type="submit" class="plein">Enregistrer</button></div>
-        <div class="message" id="inf-message-etat" role="status"></div>
-      </form>
-    </section>
-
-    <section class="carte" aria-labelledby="t-pratique">
-      <h2 id="t-pratique">Infos pratiques</h2>
-      <h3 style="margin-top:0">À savoir avant de venir</h3>
-      <ul class="essentiel">
-        <li>Parking sur place, eau, chauffage et internet compris</li>
-        <li>Serviettes de piscine non fournies : pensez à les apporter</li>
-        <li>Le domaine est sur fosse septique : rien d’autre que du papier dans les toilettes</li>
-        <li>Zone à risque d’incendie : on fume dehors, avec un cendrier</li>
-      </ul>
-      <p style="margin:0"><strong>Adresse :</strong> ${ADRESSE}<br>
-      <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Domaine Sesquier ' + ADRESSE)}" target="_blank" rel="noopener">Ouvrir l’itinéraire</a></p>
-      <p><strong>Nous joindre :</strong> ${em.contacts.map(([n, t]) => `${n} <a href="tel:${t.replace(/\s/g, '')}">${t}</a>`).join(' · ')}<br>
-      <a href="mailto:${em.email}">${em.email}</a></p>
-    </section>
-
-    <p class="pied">${em.nom} — SIRET ${em.siret} — ${ADRESSE}<br>Ce lien est personnel : merci de ne pas le partager en dehors de votre groupe.</p>`;
-
-  if (!sig) brancherSignature(doc);
+  document.body.classList.toggle('avec-barre', !!lien);
+  veille?.disconnect(); veille = null;
+  const cible = lien.startsWith('#') && $(lien);
+  if (cible && 'IntersectionObserver' in window) {
+    veille = new IntersectionObserver(([e]) => $('.barre')?.classList.toggle('cachee', e.isIntersecting || e.boundingClientRect.bottom < 0));
+    veille.observe(cible);
+  }
+  if ($('#form-signature')) brancherSignature(c.doc);
   $('#form-repartition')?.addEventListener('submit', envoyerInfos);
-  $('#form-infos').addEventListener('submit', envoyerInfos);
+  $('#form-infos')?.addEventListener('submit', envoyerInfos);
+  $('#copier-iban')?.addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText(c.em.iban.replace(/\s/g, '')); e.target.textContent = 'IBAN copié'; }
+    catch (_) { e.target.textContent = 'Copie impossible, sélectionnez l’IBAN'; }
+  });
 }
+let veille = null;
+// Impression : le contrat replié et les conditions s'ouvrent, puis reprennent leur état
+addEventListener('beforeprint', () => document.querySelectorAll('details:not([open])').forEach(d => { d.open = true; d.dataset.imprime = '1'; }));
+addEventListener('afterprint', () => document.querySelectorAll('details[data-imprime]').forEach(d => { d.open = false; delete d.dataset.imprime; }));
 
 // ── Signature : tracé au doigt / à la souris ──
 function brancherSignature(doc) {
@@ -435,7 +555,7 @@ function brancherSignature(doc) {
       if (DEMO) S.espace = { ...S.espace, signature: { nom, le: new Date().toISOString(), image, empreinte: 'demo', version: VERSION_CG } };
       else { await api('/signer', { accepte: true, nom, image, version: VERSION_CG }); await charger(); }
       rendre();
-      $('#carte-signature').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollTo({ top: 0 });
     } catch (err) {
       msg.textContent = err.message; btn.disabled = false; btn.textContent = `Signer le ${doc}`;
     }
@@ -467,9 +587,9 @@ async function envoyerInfos(e) {
     if (!DEMO) await api('/infos', { repartition, infos });
     S.espace = { ...S.espace, repartition, infos, maj_client: new Date().toISOString() };
     msg.className = 'message ok'; msg.textContent = 'C’est enregistré, merci !';
-    document.querySelectorAll('.etapes li')[2]?.classList.add('fait');
-    const pe = document.querySelector('.prochaine');
-    if (pe) pe.outerHTML = blocProchaineEtape(S, segmentOf(S) === 'seminaire' ? 'devis' : 'contrat', (S.logements || []).filter(l => GITES.includes(l)));
+    const [titre, texte] = prochaine(S, { etape: 'prepa', gites: [] });
+    const pe = $('.prochaine'); pe.querySelector('h2').textContent = titre; pe.querySelector('p').textContent = texte;
+    pe.querySelector('.bouton')?.remove(); $('.barre')?.remove(); document.body.classList.remove('avec-barre');
   } catch (err) {
     msg.className = 'message erreur'; msg.textContent = err.message;
   }
@@ -482,21 +602,27 @@ async function charger() {
   S = (await api('')).sejour;
 }
 
-const DEMO_DATA = {
-  nom_client: 'Famille Laribau', prenom: 'Olivia', nom: 'Compan', segment: 'groupe', type: 'séjour de groupe', statut: 'devis envoyé',
-  arrivee: '2027-06-18', depart: '2027-06-20', personnes: 40, acompte_paye: false, acompte_montant: null,
-  dossier: { companyProfile: 'ozza', prixTTC: true, motAccueil: 'Merci pour votre confiance ! Voici le récapitulatif de votre week-end au domaine.',
-    financials: { totalTTC: 4300, acompte30: 1290, lines: [
-      { type: 'category', title: 'Le domaine' },
-      { type: 'pricing', label: 'Forfait domaine entier, par nuit', qty: 2, unitPriceHT: 1590.91, tvaRate: 10, unitPriceTTC: 1750 },
-      { type: 'pricing', label: 'Ménage de fin de séjour', qty: 1, unitPriceHT: 416.67, tvaRate: 20, unitPriceTTC: 500 },
-      { type: 'pricing', label: 'Draps', qty: 30, unitPriceHT: 8.33, tvaRate: 20, unitPriceTTC: 10 },
-      { type: 'category', title: 'Options' },
-      { type: 'pricing', label: 'Salle Archipel pour la soirée', qty: 1, unitPriceHT: 500, tvaRate: 20, unitPriceTTC: 600, option: true },
-    ] } },
-  logements: ['Acacia', 'Hibiscus', 'Pivoine', 'Belle de nuit', 'Iris', 'Rose', 'Figuier', 'Jasmin', "Champs d'Olivier", 'Archipel'],
-  rooming: null, espace: {},
-};
+// ── Démonstration : mon-sejour?demo=1&etape=demande|devis|signe|prepa|fini|annule&type=groupe|mariage|seminaire|journee ──
+const DEMO_DATA = DEMO ? (() => {
+  const etape = params.get('etape') || 'devis', type = params.get('type') || 'groupe';
+  const jour = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const pro = ['seminaire', 'journee'].includes(type), debut = etape === 'fini' ? -20 : 240;
+  const signature = { nom: 'Olivia Exemple', le: new Date(Date.now() - 864e5 * (etape === 'fini' ? 90 : 1)).toISOString(), image: '', empreinte: 'demonstration', version: VERSION_CG };
+  const ligne = (label, qty, ht, tva, option) => ({ type: 'pricing', label, qty, unitPriceHT: ht, tvaRate: tva, unitPriceTTC: Math.round(ht * (100 + tva)) / 100, ...(option ? { option } : {}) });
+  const lines = pro ? [{ type: 'category', title: 'Votre journée au domaine' }, ligne('Forfait journée, salle équipée', 20, 50, 20), ligne('Déjeuner', 20, 26, 10)]
+    : [{ type: 'category', title: 'Le domaine' }, ligne('Le domaine, 2 nuits', 1, 4000, 10), { type: 'category', title: 'Options' }, ligne('Salle Archipel', 1, 500, 20, true)];
+  const compris = lines.filter(l => l.type === 'pricing' && !l.option);
+  const totalHT = compris.reduce((t, l) => t + l.qty * l.unitPriceHT, 0), totalTTC = compris.reduce((t, l) => t + l.qty * l.unitPriceHT * (1 + l.tvaRate / 100), 0);
+  const pret = etape !== 'demande';
+  return {
+    nom_client: pro ? 'Entreprise Exemple' : 'Famille Exemple', prenom: 'olivia', nom: 'Exemple', segment: pro ? 'seminaire' : type,
+    statut: { demande: 'à traiter', devis: 'devis envoyé', annule: 'annulé', fini: 'effectué' }[etape] || 'devis signé',
+    arrivee: jour(debut), depart: jour(debut + (type === 'journee' ? 0 : 2)), personnes: pro ? 20 : 40, devis_pret: pret, acompte_paye: ['prepa', 'fini'].includes(etape), acompte_montant: null,
+    dossier: pret ? { companyProfile: pro ? 'foudre' : 'ozza', prixTTC: !pro, financials: { totalHT, totalTTC, totalTVA: totalTTC - totalHT, acompte30: Math.round(totalTTC * 30) / 100, lines } } : null,
+    logements: pret ? [...Object.keys(CAPACITE), "Champs d'Olivier"] : null, rooming: null,
+    espace: ['signe', 'prepa', 'fini'].includes(etape) ? { signature } : {},
+  };
+})() : null;
 
 (async () => {
   if (!DEMO && !/^[A-Za-z0-9]{24}$/.test(CLE)) {

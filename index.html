@@ -346,6 +346,7 @@
         }
     </script>
     <script src="assets/constants.js"></script>
+    <script src="assets/config-client.js"></script>
     <style>
         /* ========== DESIGN TOKENS ========== */
         :root {
@@ -3491,6 +3492,23 @@
             await fastUpdateRecord(id, 'Espace clé', null);
             showEspace(id);
         }
+        // Devis pas encore envoyé et dossier sans lien : la clé est préparée pour le mail, puis enregistrée avec l'envoi
+        const clesPreparees = {};
+        function lienEspacePourMail(record) {
+            const f = record.fields || record._raw?.fields || {};
+            if (f['Espace clé']) return lienEspace(f);
+            return lienEspace({ 'Espace clé': clesPreparees[record.id] ||= nouvelleCleEspace() });
+        }
+        async function enregistrerCleMail(record) {
+            const f = record.fields || record._raw?.fields || {};
+            const cle = clesPreparees[record.id];
+            if (f['Espace clé'] || !cle) return;
+            await SesquierUtils.fetchJson(SesquierUtils.API_RESERVATIONS_URL, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: record.id, fields: { 'Espace clé': cle } })
+            });
+            f['Espace clé'] = cle;
+            if (record._raw?.fields) record._raw.fields['Espace clé'] = cle;
+        }
         function copierLienEspace(id) {
             const record = allRecords.find(r => r.id === id);
             const url = record ? lienEspace(record.fields) : '';
@@ -3865,9 +3883,12 @@
                 prix,
                 T.plus,
                 opts,
+                seg !== 'seminaire' && !/repas|buffet|traiteur|brunch|dîner|déjeuner|petit-déj/i.test(lignes.join(' ')) ? 'Les repas ne sont pas compris dans ce montant.' : '',
+                `Votre page personnelle réunit le détail du prix, les paiements et les conditions. Vous pourrez y signer en ligne quand vous serez prêts :\n${lienEspacePourMail(record)}`,
+                window.SESQUIER_CLIENT?.lienVisite ? `Pour voir le Domaine avant de vous décider, choisissez directement votre créneau de visite :\n${window.SESQUIER_CLIENT.lienVisite}` : '',
                 BROCHURES_PDF[seg] ? `Pour découvrir le Domaine en images, voici aussi notre brochure :\n${BROCHURES_PDF[seg]}` : '',
-                `Je reste à votre entière disposition pour en parler de vive voix, répondre à vos questions ou ajuster la proposition à vos envies.`,
-                `Au plaisir d'échanger avec vous et, je l'espère, de vous accueillir bientôt au Domaine.`,
+                `Une question ou un ajustement ? Répondez simplement à ce mail, j'adapterai la proposition à vos envies.`,
+                `Au plaisir de vous accueillir bientôt au Domaine.`,
                 'Bien cordialement,',
             ].filter(Boolean).join('\n\n');
         }
@@ -3905,7 +3926,8 @@
             const texte = document.getElementById('relance-texte')?.value.trim();
             if (!record || !texte) return;
             if (!record.dossier?.financials) { showSyncBanner("Devis jamais enregistré : ouvre l'onglet Devis, vérifie-le et clique sur Enregistrer", true); return; }
-            if (!brouillon && !confirm(`Envoyer le devis (PDF joint) à ${record.email} ?`)) return;
+            if (!(Number(record.dossier.financials.totalTTC) > 0)) { showSyncBanner('Total du devis à 0 € : complète le devis et enregistre-le avant de l\'envoyer', true); return; }
+            if (!brouillon && !confirm(`Envoyer le devis (PDF joint) à ${record.email} ?\n\nAs-tu vérifié que les dates sont libres ?`)) return;
             // Onglet ouvert pendant le clic (sinon Chrome le bloque), avec un message d'attente ; il part sur le brouillon une fois créé.
             // Le tableau de bord passe en arrière-plan : la fabrication du PDF a un repli par minuterie (requestAnimationFrame y est suspendu).
             const onglet = brouillon ? window.open('', '_blank') : null;
@@ -3914,6 +3936,7 @@
             btn.parentElement?.querySelector('.lien-brouillon')?.remove();
             btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> PDF du devis…';
             try {
+                await enregistrerCleMail(record);
                 const pieceJointe = await pdfDuDevis(id);
                 btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${brouillon ? 'Création du brouillon…' : 'Envoi…'}`;
                 const r = await SesquierUtils.fetchJson(`${SesquierUtils.API_BASE}/api/relance`, {
@@ -4060,6 +4083,7 @@
             }
             if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; }
             try {
+                if (mode === 'devis') await enregistrerCleMail(record);
                 if (Object.keys(fields).length) await SesquierUtils.fetchJson(SesquierUtils.API_RESERVATIONS_URL, {
                     method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, fields })
                 });

@@ -728,12 +728,13 @@ html.embed .wrap { padding: 12px 16px 32px; }
     };
     const headers = { 'Content-Type': 'application/json' };
     if (ADMIN && window.SesquierAuth) { const t = await SesquierAuth.getToken(); if (t) headers.Authorization = `Bearer ${t}`; }
-    let envoye = false, test = false;
+    let envoye = false, test = false, cleEspace = '';
     try {
       const res = await fetch(`${API_BASE}/api/public/demande`, {
         method: 'POST', headers, body: JSON.stringify(payload)
       });
       envoye = res.ok;
+      if (res.ok) cleEspace = (await res.json().catch(() => ({}))).cle || '';
       test = res.status === 403 || location.hostname === 'localhost';
       if (!res.ok && !test) throw new Error(res.status);
     } catch (e) {
@@ -751,9 +752,13 @@ html.embed .wrap { padding: 12px 16px 32px; }
       window.__derniereDemande = payload;
       return;
     }
+    const lienEspace = /^[A-Za-z0-9]{24}$/.test(cleEspace) ? new URL(`mon-sejour?c=${cleEspace}`, location.href).href : '';
     form.innerHTML = `<div class="merci"><h2>Merci ${payload.contact.prenom}, c'est noté.</h2>
       <p>${option ? 'Votre demande d’option est bien enregistrée. Nous vous la confirmons avec votre devis détaillé' : 'Nous étudions votre projet et vous envoyons votre devis détaillé'} sous 24 h à <b>${payload.contact.email}</b>.</p>
-      ${test ? '<p class="note-type">Copie de test V2 : la demande est créée dans le bac à sable (dossier « à traiter » et date « Demandé » au calendrier), pas dans ta base.</p>' : ''}</div>`;
+      ${test ? '<p class="note-type">Copie de test V2 : la demande est créée dans le bac à sable (dossier « à traiter » et date « Demandé » au calendrier), pas dans ta base.</p>' : ''}
+      ${lienEspace ? `<p>Votre page personnelle est prête. Vous y suivrez votre demande, puis votre devis.</p><p><a class="btn" href="${lienEspace}" target="_top">Voir ma demande</a></p>` : ''}</div>`;
+    // Page ouverte directement : on y va tout seul. Dans le site (iframe), le client clique.
+    if (lienEspace && !EMBED && !test) setTimeout(() => { location.href = lienEspace; }, 2500);
     remonter();
     window.__derniereDemande = payload; // inspection en test
   }
