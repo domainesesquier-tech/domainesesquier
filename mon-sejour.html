@@ -232,6 +232,14 @@ async function api(chemin, corps) {
 // Libellés du devis : balises retirées, pas de tiret long
 const libelle = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<br\s*\/?>/gi, ' '), 'text/html'); return d.body.textContent.replace(/\s*—\s*/g, ', ').trim(); };
 
+// ── Taxe de séjour : calculée et enregistrée avec le devis, en sus du total ──
+function blocTaxe(s) {
+  const t = s.dossier?.financials?.taxeSejour;
+  if (estJournee(s)) return '';
+  if (!(Number(t?.total) > 0)) return s.espace?.signature ? '' : '<p class="s" style="margin:10px 0 0">Taxe de séjour en sus.</p>';
+  return `<table><tr><td>Taxe de séjour, en sus<br><span class="qte">${eur(t.tarif)} par adulte et par nuit × ${Number(t.adultes) || 0} adulte${t.adultes > 1 ? 's' : ''} × ${Number(t.nuits) || 0} nuit${t.nuits > 1 ? 's' : ''}. Les mineurs en sont exonérés.</span></td><td class="n">${eur(t.total)}</td></tr></table>`;
+}
+
 // ── Prix : lignes du devis (catégories, lignes, options non comprises) ──
 function blocPrix(s) {
   const f = s.dossier?.financials || {};
@@ -258,7 +266,7 @@ function blocPrix(s) {
     : `<tr class="sous"><td>Total HT</td><td class="n">${eur(f.totalHT)}</td></tr>
        <tr class="sous"><td>TVA</td><td class="n">${eur(f.totalTVA)}</td></tr>
        <tr class="total"><td>Total TTC</td><td class="n">${eur(totalTTC)}</td></tr>`;
-  return `<table>${html}</table>${options ? `<h3>En option (non compris)</h3><table>${options}</table>` : ''}`;
+  return `<table>${html}</table>${blocTaxe(s)}${options ? `<h3>En option (non compris)</h3><table>${options}</table>` : ''}`;
 }
 
 function montants(s) {
@@ -622,7 +630,7 @@ const DEMO_DATA = DEMO ? (() => {
     nom_client: pro ? 'Entreprise Exemple' : 'Famille Exemple', prenom: 'olivia', nom: 'Exemple', segment: pro ? 'seminaire' : type,
     statut: { demande: 'à traiter', devis: 'devis envoyé', annule: 'annulé', fini: 'effectué' }[etape] || 'devis signé',
     arrivee: jour(debut), depart: jour(debut + (type === 'journee' ? 0 : 2)), personnes: pro ? 20 : 40, devis_pret: pret, acompte_paye: ['prepa', 'fini'].includes(etape), acompte_montant: null,
-    dossier: pret ? { companyProfile: pro ? 'foudre' : 'ozza', prixTTC: !pro, financials: { totalHT, totalTTC, totalTVA: totalTTC - totalHT, acompte30: Math.round(totalTTC * 30) / 100, lines } } : null,
+    dossier: pret ? { companyProfile: pro ? 'foudre' : 'ozza', prixTTC: !pro, financials: { totalHT, totalTTC, totalTVA: totalTTC - totalHT, acompte30: Math.round(totalTTC * 30) / 100, taxeSejour: pro ? null : { tarif: 3.6, adultes: 40, nuits: 2, total: 288 }, lines } } : null,
     logements: pret ? [...Object.keys(CAPACITE), "Champs d'Olivier"] : null, rooming: null,
     espace: ['signe', 'prepa', 'fini'].includes(etape) ? { signature } : {},
   };

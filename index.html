@@ -3873,6 +3873,12 @@
             const eur = v => Math.round(v).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' €';
             const taxe = enTTC ? 'TTC' : 'HT';
             const prix = total > 0 ? `Le montant total s'élève à ${eur(total)} ${taxe}${n ? `, soit environ ${eur(total / n)} ${taxe} par personne` : ''}. Tout le détail figure dans le devis joint.` : '';
+            // Taxe de séjour enregistrée avec le devis, toujours en sus du total
+            const taxeSej = fi.taxeSejour, avecNuit = f['Date départ'] && f['Date départ'] !== f['Date arrivée'];
+            const eurC = v => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+            const ligneTaxe = Number(taxeSej?.total) > 0
+                ? `La taxe de séjour s'ajoute à ce montant : ${eurC(taxeSej.total)} pour ${taxeSej.adultes} adulte${taxeSej.adultes > 1 ? 's' : ''} et ${taxeSej.nuits} nuit${taxeSej.nuits > 1 ? 's' : ''} (${eurC(taxeSej.tarif)} par adulte et par nuit, mineurs exonérés).`
+                : avecNuit ? `La taxe de séjour s'ajoute à ce montant.` : '';
             const opts = options.length
                 ? `Le devis indique aussi, en option et sans être compris dans ce montant : ${options.join(', ')}. Dites-moi simplement ce qui vous tente.`
                 : `Pour ${seg === 'mariage' ? 'compléter votre journée' : 'enrichir votre séjour'}, nous pouvons aussi vous proposer ${T.idees}`;
@@ -3880,7 +3886,7 @@
                 `Bonjour${prenom ? ' ' + prenom : ''},`,
                 T.merci,
                 `${T.pivot}\n${(lignes.length ? lignes : T.defaut).join('\n')}`,
-                prix,
+                prix && ligneTaxe ? `${prix}\n${ligneTaxe}` : prix,
                 T.plus,
                 opts,
                 seg !== 'seminaire' && !/repas|buffet|traiteur|brunch|dîner|déjeuner|petit-déj/i.test(lignes.join(' ')) ? 'Les repas ne sont pas compris dans ce montant.' : '',
