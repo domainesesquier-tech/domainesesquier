@@ -167,6 +167,8 @@ const CAPACITE = { 'Acacia': 'jusqu’à 6 personnes', 'Hibiscus': 'jusqu’à 8
 // Documents signés avant décembre 2026 : ces deux logements ne sont plus proposés mais peuvent y figurer
 const CAPACITE_ANCIENNE = { 'Clos Josette': 'jusqu’à 2 personnes', 'Sous les toits': 'la maison, 4 chambres' };
 
+// Mariage : accès 12 h et départ 16 h compris dans le forfait réception (contrats signés avant : texte d'origine)
+const heuresMariage = s => segmentOf(s) === 'mariage' && s.espace?.signature?.version !== 'CG-2026-11';
 const ancienSolde = s => s.espace?.signature?.version === 'CG-2026-11';
 const estJournee = s => !!s.arrivee && segmentOf(s) === 'seminaire' && s.arrivee === s.depart;
 // Date limite du solde, en toutes lettres : 7 jours avant l'arrivée ; déjà passée quand la réservation est plus tardive
@@ -192,7 +194,7 @@ function blocEssentiel(s) {
     'Annulation : acompte conservé, puis 50 % à J-29, 75 % à J-14 et 100 % à 7 jours ou moins',
     ...(estJournee(s) ? [] : ['Chambres dès 15 h le jour d’arrivée, libérées à 11 h le jour du départ']),
   ] : [
-    'Arrivée dès 15 h, départ avant 11 h',
+    heuresMariage(s) ? 'Accès au domaine dès 12 h le jour d’arrivée, départ à 16 h le dernier jour' : 'Arrivée dès 15 h, départ avant 11 h',
     `Solde ${dateSolde(s)}`,
     `Dépôt de garantie de ${eur(seg === 'mariage' ? 2000 : 1000)}, non encaissé, rendu après l’état des lieux`,
     'Annulation plus de 15 jours avant : seul l’acompte est conservé ; ensuite, le total est dû',
@@ -309,7 +311,7 @@ function blocConditions(s) {
   ].join('');
   return [
     art('Nature de la location', 'Location saisonnière de logements meublés pour la durée indiquée, non renouvelable, régie par ce contrat et, à défaut, par le Code civil. Le contrat est personnel : sous-location et cession interdites. Le nombre de personnes ne doit pas dépasser celui convenu.'),
-    art('Arrivée, départ et état des lieux', 'Arrivée à partir de 15 h, départ avant 11 h. Les clés sont remises en mains propres après paiement du solde et remise du dépôt de garantie. Un état des lieux est fait à l’arrivée et au départ ; vous avez 24 h pour nous signaler toute anomalie à l’arrivée.'),
+    art('Arrivée, départ et état des lieux', (heuresMariage(s) ? 'Accès au domaine dès 12 h le jour d’arrivée, départ à 16 h le dernier jour.' : 'Arrivée à partir de 15 h, départ avant 11 h.') + ' Les clés sont remises en mains propres après paiement du solde et remise du dépôt de garantie. Un état des lieux est fait à l’arrivée et au départ ; vous avez 24 h pour nous signaler toute anomalie à l’arrivée.'),
     art('Paiement et dépôt de garantie', (ancienSolde(s) ? '' : `Solde ${dateSolde(s)}. `) + 'La réservation est ferme à la signature et à réception de l’acompte ; sans acompte sous 7 jours, les dates peuvent être proposées à d’autres clients. Le dépôt de garantie couvre dégradations, pertes de clés ou d’objets et ménage supplémentaire si les lieux sont laissés très sales. Il n’est pas encaissé et il est rendu au plus tard 7 jours après le départ, déduction faite des sommes justifiées.'),
     art('Annulation', 'Plus de 15 jours avant l’arrivée : l’acompte reste acquis, rien d’autre n’est dû. À 15 jours ou moins : le prix total est dû. En cas de force majeure (mesure sanitaire ou administrative, ou état de santé du locataire ou d’un proche, avec certificat médical), le loueur peut renoncer à tout ou partie du montant. Un séjour écourté n’ouvre pas droit à remboursement.'),
     art('Assurance et responsabilité', 'Vous êtes responsable des dommages causés pendant le séjour et devez être couvert en responsabilité civile (souvent l’option « villégiature » de l’assurance habitation). Une assurance annulation est conseillée. En cas de manquement grave (sécurité, nombre de personnes, nuisances répétées), le loueur peut mettre fin au séjour après un avertissement resté sans effet 48 h.'),
@@ -371,8 +373,8 @@ function carteSejour(s, c) {
     <div class="grille">
       ${c.etape === 'demande' ? bloc('Projet', type) : ''}
       ${c.journee ? bloc('Date', dCourt(s.arrivee))
-        : bloc('Arrivée', s.arrivee ? dCourt(s.arrivee) : 'À préciser', heures ? 'à partir de 15 h' : '')
-        + bloc('Départ', s.depart ? dCourt(s.depart) : 'À préciser', (heures ? 'avant 11 h' : '') + (c.nuits ? `${heures ? ', ' : ''}${c.nuits} nuit${c.nuits > 1 ? 's' : ''}` : ''))}
+        : bloc('Arrivée', s.arrivee ? dCourt(s.arrivee) : 'À préciser', heures ? (heuresMariage(s) ? 'dès 12 h' : 'à partir de 15 h') : '')
+        + bloc('Départ', s.depart ? dCourt(s.depart) : 'À préciser', (heures ? (heuresMariage(s) ? 'à 16 h' : 'avant 11 h') : '') + (c.nuits ? `${heures ? ', ' : ''}${c.nuits} nuit${c.nuits > 1 ? 's' : ''}` : ''))}
       ${bloc('Personnes', s.personnes || 'À préciser', heures && s.personnes ? 'au maximum' : '')}
     </div>
     ${c.etape === 'demande' ? `<p class="s" style="margin:18px 0 0">Un détail a changé ? Écrivez-nous : ${contact}</p>` : ''}
@@ -632,7 +634,7 @@ const DEMO_DATA = DEMO ? (() => {
     nom_client: pro ? 'Entreprise Exemple' : 'Famille Exemple', prenom: 'olivia', nom: 'Exemple', segment: pro ? 'seminaire' : type,
     statut: { demande: 'à traiter', devis: 'devis envoyé', annule: 'annulé', fini: 'effectué' }[etape] || 'devis signé',
     arrivee: jour(debut), depart: jour(debut + (type === 'journee' ? 0 : 2)), personnes: pro ? 20 : 40, devis_pret: pret, acompte_paye: ['prepa', 'fini'].includes(etape), acompte_montant: null,
-    dossier: pret ? { companyProfile: pro ? 'foudre' : 'ozza', prixTTC: !pro, financials: { totalHT, totalTTC, totalTVA: totalTTC - totalHT, acompte30: Math.round(totalTTC * 30) / 100, taxeSejour: pro ? null : { tarif: 3.6, adultes: 40, nuits: 2, total: 288 }, lines } } : null,
+    dossier: pret ? { companyProfile: pro ? 'foudre' : 'ozza', prixTTC: !pro, financials: { totalHT, totalTTC, totalTVA: totalTTC - totalHT, acompte30: Math.round(totalTTC * 30) / 100, taxeSejour: pro ? null : { tarif: 2.86, adultes: 40, nuits: 2, total: 228.8 }, lines } } : null,
     logements: pret ? [...Object.keys(CAPACITE), "Champs d'Olivier"] : null, rooming: null,
     espace: ['signe', 'prepa', 'fini'].includes(etape) ? { signature } : {},
   };
