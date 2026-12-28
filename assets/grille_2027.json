@@ -360,7 +360,7 @@
         "cat": "lieu"
       },
       {
-        "label": "Arrivée dès 12h le vendredi et départ à 16h le dimanche",
+        "label": "Arrivée dès 12h le vendredi et départ à 15h le dimanche",
         "pu": 600,
         "tva": 20,
         "cat": "lieu"
@@ -391,7 +391,7 @@
     },
     "libelles": {
       "reception": "Forfait réception, {salle}",
-      "reception_detail": "{pack} · accès dès 12h {arrivee}, départ à 16h {depart} · remise en état après la réception"
+      "reception_detail": "{pack} · accès dès 12h {arrivee}, départ à 15h {depart} · remise en état après la réception"
     },
     "seconde_soiree_archipel": 1250,
     "convive_sup": {
