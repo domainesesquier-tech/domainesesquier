@@ -354,20 +354,20 @@
         "cat": "hebergement"
       },
       {
-        "label": "Arrivée dès 12h le vendredi",
-        "pu": 300,
+        "label": "Privatisation du lieu",
+        "pu": 1300,
         "tva": 20,
         "cat": "lieu"
       },
       {
-        "label": "Départ 16h le dimanche",
-        "pu": 300,
+        "label": "Arrivée dès 12h le vendredi et départ à 16h le dimanche",
+        "pu": 600,
         "tva": 20,
         "cat": "lieu"
       },
       {
         "label": "Remise en état après réception",
-        "pu": 600,
+        "pu": 500,
         "tva": 20,
         "cat": "lieu"
       }
@@ -375,9 +375,9 @@
     "packs": {
       "champs_olivier": {
         "label": "Pack réception Champs d'olivier (mobilier, mise en place, son et lumière)",
-        "nom": "mobilier, son et lumière",
+        "nom": "privatisation du lieu",
         "detail": "mobilier, mise en place, son et lumière",
-        "pu": 1250,
+        "pu": 0,
         "tva": 20,
         "max": 40
       },
@@ -391,7 +391,7 @@
     },
     "libelles": {
       "reception": "Forfait réception, {salle}",
-      "reception_detail": "{pack} · accès dès 12h {arrivee}, départ à 16h {depart} · remise en état après la réception"
+      "reception_detail": "Privatisation du lieu · {pack} · accès dès 12h {arrivee}, départ à 16h {depart} · remise en état après la réception"
     },
     "seconde_soiree_archipel": 1250,
     "convive_sup": {
